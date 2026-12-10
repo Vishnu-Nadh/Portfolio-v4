@@ -1,0 +1,70 @@
+/* Base and shared shells (reference <helmet>: lines 21–44, 114, 167). */
+*, *::before, *::after { box-sizing: border-box; }
+
+html:not(.lenis) { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html.lenis, html.lenis body { height: auto; }
+.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+a:hover { color: var(--coral-dk); }
+::selection { background: var(--blush); color: var(--ink); }
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--coral); outline-offset: 3px; }
+section[tabindex="-1"]:focus { outline: none; }
+
+/* shared shells: every section's base type, and the display heading the sections open with */
+.vn-sec { position: relative; color: var(--ink); font-family: var(--font-sans); font-size: 15px; line-height: 1.5; font-weight: 500; letter-spacing: -0.008em; }
+.vn-h2 { margin: 0 0 0 -0.05em; font-weight: 400; font-size: var(--t-display); line-height: .92; letter-spacing: -0.045em; color: var(--ink); }
+.vn-acc { font-family: var(--font-accent); }
+.vn-stack { position: relative; }
+
+.vn-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.vn-tnum { font-variant-numeric: tabular-nums; }
+
+/* split text: letters and unbreakable words as inline blocks */
+.vn-ch { display: inline-block; }
+.vn-word { display: inline-block; white-space: nowrap; }
+
+.vn-lk { transition: color .2s ease; }
+.vn-lk:hover { color: var(--coral-dk); }
+
+/* the site's square dot motif */
+.vn-dot { width: 7px; height: 7px; display: inline-block; flex: none; background: currentColor; }
+.vn-dot.is-coral { background: var(--coral); }
+.vn-pulse { animation: vnPulse 2.4s ease-in-out infinite; }
+@keyframes vnPulse { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .vn-pulse { animation: none; } }
+
+/* held sections slide under the next card (scroll-linked, attached by the motion layer) */
+.vn-dim { position: absolute; inset: 0; z-index: 50; background: var(--ink); opacity: 0; pointer-events: none; }
+
+/* badges (tools) */
+.wd-tools { list-style: none; margin: clamp(28px, 4.4vh, 44px) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; max-width: 34em; }
+.wd-tools li { border: 1px solid var(--ink-a26); padding: 6px 12px; font-size: var(--t-desc); line-height: 1.4; font-weight: 400; color: var(--ink-2); white-space: nowrap; }
+@media (max-width: 759px) { .wd-tools li { padding: 5px 10px; } }
+
+/* CTA: coral label, ink tile with an off-white arrow; a deep-teal block sweeps across on hover */
+.vn-cta {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: inline-flex; align-items: center; min-height: 48px;
+  background: var(--coral); color: var(--ink); border: 0; cursor: pointer;
+  font: inherit; font-size: 15px; font-weight: 500; letter-spacing: -0.008em; text-decoration: none;
+  transition: color .45s var(--ease-ui);
+}
+.vn-cta::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--deep); transform: scaleX(0); transform-origin: 100% 50%; transition: transform .6s var(--ease-ui); }
+.vn-cta:hover::before { transform: scaleX(1); transform-origin: 0 50%; }
+.vn-cta:hover { color: var(--paper-2) !important; }
+.vn-cta-ic { position: relative; z-index: 1; flex: none; display: flex; align-items: center; justify-content: center; align-self: stretch; width: 48px; background: var(--ink); color: var(--paper-2); overflow: hidden; }
+.vn-cta-ic svg { transition: transform .45s var(--ease-ui); }
+.vn-cta:hover .vn-cta-ic svg { transform: translate(2px, -2px); }
+.vn-cta:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .vn-cta, .vn-cta::before, .vn-cta-ic svg { transition: none; } }

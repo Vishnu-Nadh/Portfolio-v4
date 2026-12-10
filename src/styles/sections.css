@@ -1,0 +1,156 @@
+/* What I do, Impact, Experience, About, Contact. Reference <helmet> 45–113, 168–227 and the sections' inline styles. */
+
+/* ---------- What I do ---------- */
+.wd { position: relative; z-index: 1; background: var(--paper-2); }
+.wd-head { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; padding: clamp(56px, 11vh, 120px) var(--pad) 0; }
+/* one column on phones (picture, then its text cell); from tablet up a z-pattern grid of equal rows */
+.wd-track { display: grid; grid-template-columns: minmax(0, 1fr); padding: clamp(48px, 7vh, 80px) 0 var(--sec-y); }
+.wd-panel { display: flex; flex-direction: column; }
+.wd-media { position: relative; aspect-ratio: 1 / 1; overflow: hidden; background: var(--ink-a06); }
+.wd-media img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.wd-text { position: relative; overflow: hidden; padding: clamp(28px, 8vw, 44px) clamp(24px, 6vw, 36px) clamp(32px, 9vw, 48px); }
+@media (min-width: 760px) {
+  .wd-track { grid-auto-rows: 1fr; padding-top: clamp(48px, 8vh, 96px); }
+  .wd-panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .wd-panel:nth-child(even) .wd-media { order: 2; }
+  .wd-media { aspect-ratio: auto; align-self: stretch; }   /* rows are as tall as the tallest text cell; the picture fills its cell */
+  .wd-media img { position: absolute; inset: 0; }
+  .wd-text { display: flex; flex-direction: column; justify-content: center; padding: clamp(32px, 5.5vw, 104px); }
+  .wd-text > *:not(.wd-fill) { max-width: 32em; }
+}
+.wd .wd-media.is-gl { background: transparent; }
+.wd .wd-media.is-gl img { opacity: 0; }
+.wd-title { margin: 0; font-weight: 400; font-size: var(--t-head); line-height: 1; letter-spacing: -0.035em; color: var(--ink); }
+.wd-sub { margin: clamp(14px, 2vh, 22px) 0 0; font-size: var(--t-sub); line-height: 1.25; letter-spacing: -0.015em; color: var(--coral-dk); }
+.wd-desc { margin: clamp(24px, 4vh, 40px) 0 0; max-width: 32em; font-size: var(--t-desc); line-height: 1.6; font-weight: 400; color: var(--ink-2); }
+
+/* text cells: each waits in off-white with its usual dark ink; its own colour field (forest, teal, stone, forest)
+   then rises through it from the foot with a wavy edge, flipping the ink where it passes, and stays */
+.wd .wd-text.wd-pre { background: var(--paper-2); }
+.wd .wd-text.wd-c1, .wd-fill.wd-c1 { background: var(--forest); }
+.wd .wd-text.wd-c2, .wd-fill.wd-c2 { background: var(--teal); }
+.wd .wd-text.wd-c3, .wd-fill.wd-c3 { background: var(--stone); }
+.wd-c1 h3, .wd-c1 p, .wd-c1 li { color: var(--paper-2) !important; }
+.wd-c1 h3 + p { color: var(--coral-lt) !important; }
+.wd-c1 li { border-color: var(--paper-2-a40) !important; }
+.wd-c2 h3, .wd-c2 p, .wd-c2 li { color: var(--paper-2) !important; }
+.wd-c2 h3 + p { color: var(--pale) !important; }   /* light coral was 3.0:1 on teal; the pale green reads 4.7:1 */
+.wd-c2 li { border-color: var(--paper-2-a40) !important; }
+.wd-c3 h3 { color: var(--ink) !important; }
+.wd-c3 h3 + p { color: var(--coral-dk-2) !important; }   /* coral-dark nudged so it reads 4.9:1 on stone */
+.wd-c3 li { border-color: var(--ink-a30) !important; }
+.wd-fill { position: absolute; inset: 0; z-index: 2; pointer-events: none; box-sizing: border-box; will-change: clip-path; }
+/* pictures in the water: a fixed, screen-sized canvas above the grid, drawing only the pictures */
+.wd-water { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; display: none; }
+.wd-water.on { display: block; }
+
+/* ---------- Impact ---------- */
+.im { padding: var(--sec-y) var(--pad); background-color: var(--paper); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--gutter); row-gap: var(--sec-gap); align-items: stretch; }
+.im > h2 { grid-column: 1 / -1; }
+.im-subs { display: flex; flex-direction: column; justify-content: space-between; gap: clamp(64px, calc(9vh + 8px), 104px); }
+.im-row { --fs: 120px; }
+.im-lock { display: flex; align-items: stretch; gap: calc(var(--fs) * .06); }
+.im-side { display: flex; flex-direction: column; justify-content: space-between; padding: calc(var(--fs) * .02) 0 calc(var(--fs) * .015); }
+.im-plus { font-size: calc(var(--fs) * .42); line-height: .8; font-weight: 300; color: var(--coral-dk); }
+.im-label { max-width: 9.5em; margin: 0; font-size: var(--t-lead); line-height: 1.2; letter-spacing: -0.015em; font-weight: 400; color: var(--ink); }
+.im-fig { margin: 0; font-size: var(--fs); line-height: .78; letter-spacing: -.04em; font-weight: 300; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.im-fig span { display: inline-block; }
+.im-desc { margin: clamp(24px, 3.6vh, 36px) 0 0; max-width: 24em; font-size: var(--t-desc); line-height: 1.6; font-weight: 400; color: var(--ink-2); }
+@media (max-width: 759px) { .im { grid-template-columns: 1fr; } .im-subs { gap: 56px; } }
+
+/* ---------- Experience ---------- */
+.xp { top: 0; z-index: 0; background: var(--paper); }
+/* held under About: sticky only once the motion layer can set its offset, so without JS nothing is covered */
+.vn-js .xp { position: sticky; }
+.xp-stage { position: relative; padding: var(--sec-y) var(--pad); }
+.xp-stage > *:not(canvas) { position: relative; z-index: 1; }
+.xp-water { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+@media (min-width: 1024px) { .xp:not(.is-pinned) [data-water] { display: none; } }
+.xp-items { display: flex; flex-direction: column; gap: clamp(56px, 9vh, 104px); margin-top: clamp(48px, 8vh, 96px); }
+.xp-index { display: none; }
+/* desktop: the whole stage holds still; the roles share one place on the right and change as the page scrolls */
+.xp.is-pinned .xp-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gutter); align-items: center; padding-block: clamp(64px, 10vh, 112px); }
+.xp.is-pinned .xp-items { display: grid; margin: 0; }
+.xp.is-pinned .xp-item { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity .22s ease, visibility 0s linear .22s; pointer-events: none; }
+.xp.is-pinned .xp-item.is-on { opacity: 1; visibility: visible; transition: opacity .2s ease; pointer-events: auto; }
+.xp.is-pinned .xp-index { display: flex; flex-direction: column; gap: 10px; list-style: none; margin: clamp(56px, 10vh, 112px) 0 0; padding: 0; }
+.xp-go { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; padding: 10px 0 18px; color: var(--ink); opacity: .5; transition: opacity .3s ease; }
+.xp-go:hover { opacity: .75; }
+.xp-go.is-on { opacity: 1; }
+.xp-go:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.xp-go-name { font-size: var(--t-lead); line-height: 1.25; letter-spacing: -0.015em; }
+.xp-go-years { font-size: 14px; font-weight: 400; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.xp.is-pinned .xp-go { position: relative; --fill: 0; }
+.xp.is-pinned .xp-go::before, .xp.is-pinned .xp-go::after { content: ""; position: absolute; left: 0; bottom: 6px; height: 2px; width: min(100%, 220px); background: var(--ink); }
+.xp.is-pinned .xp-go::before { opacity: .12; }
+.xp.is-pinned .xp-go::after { transform-origin: 0 50%; transform: scaleX(var(--fill)); }
+.xp-title { margin: 0; font-weight: 400; font-size: var(--t-head); line-height: 1; letter-spacing: -0.035em; max-width: 12em; color: var(--ink); }
+.xp-meta { margin: clamp(16px, 2.4vh, 24px) 0 0; font-size: var(--t-body); line-height: 1.4; letter-spacing: -0.015em; color: var(--coral-dk); }
+.xp-summary { margin: clamp(28px, 4.4vh, 44px) 0 0; max-width: 28em; font-size: var(--t-copy); line-height: 1.45; letter-spacing: -0.015em; font-weight: 400; color: var(--ink); }
+@media (max-width: 1023px) {
+  /* roles stacked, each a calm block with room to read */
+  .xp-items { gap: clamp(72px, 10vh, 112px); }
+  .xp-item { max-width: 40em; }
+  /* the ribbed-glass water band fills the whole section, held to the screen while the roles scroll */
+  .xp:not(.is-pinned) .xp-stage > [data-water] { display: block; position: sticky; left: auto; right: auto; bottom: auto; top: 0; width: calc(100% + 2 * var(--pad)); height: 100vh; height: 100svh; margin: calc(-1 * var(--sec-y)) calc(-1 * var(--pad)) calc(var(--sec-y) - 100svh); }
+}
+@media (max-width: 759px) { .xp-items { margin-top: 48px; } }
+
+/* ---------- About ---------- */
+.ab { position: relative; z-index: 1; background: var(--teal); color: var(--paper-2); letter-spacing: 0.01em; padding: var(--sec-y) var(--pad); }
+.ab > *:not(canvas) { position: relative; z-index: 1; }
+.ab-grad { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.ab .vn-h2 { letter-spacing: -0.015em; color: var(--paper-2); }
+.ab-lead { max-width: 20em; margin: var(--sec-gap) 0 0; font-weight: 400; font-size: calc(var(--t-head) - 4px); line-height: 1.05; letter-spacing: 0.004em; color: var(--paper-2); }
+.ab-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 112px) var(--gutter); margin-top: clamp(64px, 10vh, 120px); align-items: start; }
+@media (max-width: 759px) { .ab-grid { grid-template-columns: 1fr; margin-top: 48px; } }
+.ab-body { margin: 0; max-width: 30em; font-size: var(--t-copy); line-height: 1.55; letter-spacing: 0.022em; font-weight: 400; color: var(--paper-2); }
+/* "Currently exploring" gets a short underline that draws left to right as it comes into view */
+.ab-ul { display: inline-block; position: relative; padding-bottom: 6px; margin: 0; font-size: calc(var(--t-body) - 2px); line-height: 1.4; letter-spacing: 0.03em; font-weight: 400; color: var(--pale); }
+.ab-ul::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: currentColor; transform-origin: 0 50%; transition: transform 1s var(--ease-ui) .4s; }
+.ab-items { margin: clamp(24px, 4vh, 40px) 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: clamp(16px, 2.6vh, 26px); }
+.ab-items li { position: relative; padding-left: 24px; font-size: var(--t-copy); line-height: 1.45; letter-spacing: 0.022em; font-weight: 400; color: var(--paper-2); }
+/* small coral squares (the site's dot motif), set in one after another */
+.ab-items li::before { content: ""; position: absolute; left: 0; top: calc(.725em - 3px); width: 6px; height: 6px; background: var(--coral-lt); transition: transform .7s var(--ease-ui), opacity .4s ease; }
+/* waiting state only once the motion layer runs, so without JS the underline and bullets simply show */
+.vn-js .ab-ul:not(.is-in)::after { transform: scaleX(0); }
+.vn-js .ab-list:not(.is-in) li::before { opacity: 0; transform: scale(.5); }
+.ab-list.is-in li:nth-child(1)::before { transition-delay: .55s; }
+.ab-list.is-in li:nth-child(2)::before { transition-delay: .67s; }
+.ab-list.is-in li:nth-child(3)::before { transition-delay: .79s; }
+.ab-list.is-in li:nth-child(4)::before { transition-delay: .91s; }
+@media (prefers-reduced-motion: reduce) { .ab-ul::after, .ab-items li::before { transition: none; } }
+
+/* ---------- Contact ---------- */
+.ct { --water: clamp(220px, 30vh, 300px); position: relative; overflow: hidden; min-height: 100vh; min-height: 100svh; background: var(--paper); }
+.ct-main { position: relative; z-index: 3; padding: var(--sec-y) var(--pad) calc(var(--water) + clamp(48px, 8vh, 96px)); }
+.ct-title { margin: 0; font-weight: 400; font-size: calc(var(--t-name) - 8px); line-height: .8; letter-spacing: -0.03em; color: var(--ink); }
+.ct-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 112px) var(--gutter); margin-top: clamp(56px, 9vh, 112px); align-items: end; }
+@media (max-width: 759px) { .ct-body { grid-template-columns: 1fr; } .ct { --water: 300px; } }
+.ct-lead { margin: 0; max-width: 22em; font-size: var(--t-lead); line-height: 1.4; letter-spacing: -0.015em; font-weight: 400; color: var(--ink); }
+.ct-small { margin: 0; font-size: var(--t-small); font-weight: 400; color: var(--ink-2); }
+.ct-mail {
+  display: inline-block; margin-top: 8px; font-size: clamp(22px, 4.4vw, 64px); line-height: 1; letter-spacing: -0.04em; font-weight: 400; color: var(--ink); text-decoration: none; overflow-wrap: break-word;
+  background-image: linear-gradient(currentColor, currentColor); background-size: 100% 2px; background-position: 0 100%; background-repeat: no-repeat; padding-bottom: 6px;
+  transition: color .2s ease, background-size .3s ease;
+}
+.ct-mail:hover { color: var(--coral-dk); }
+.ct-mail, .ct-fl { position: relative; } /* invisible hit areas: targets of at least 44px (guide) */
+.ct-mail::before { content: ""; position: absolute; inset: -3px 0; }
+.ct-fl::before { content: ""; position: absolute; inset: -12px -6px; }
+.ct-mail:focus-visible, .ct-lk:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.ct-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: clamp(20px, 3.2vh, 32px); }
+.ct-acts .vn-cta { gap: 12px; padding: 0 22px; }
+.ct-lk { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; color: var(--ink); text-decoration: none; font-size: 15px; }
+.ct-lk:hover { color: var(--coral-dk); }
+.ct-water { position: absolute; z-index: 1; left: -6%; right: -6%; bottom: -60px; height: calc(var(--water) + 60px); background: var(--deep); transform: rotate(-2deg); transform-origin: 50% 100%; filter: url(#ct-shore); }
+.ct-water.has-grad { background: none; }
+.ct-water:not(.has-grad) [data-grad] { display: none; }
+.ct-water canvas { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.ct-foot { position: absolute; z-index: 3; left: var(--pad); right: var(--pad); bottom: clamp(20px, 4vh, 36px); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 24px; color: var(--paper-2); font-size: 14px; font-weight: 400; }
+.ct-foot nav { display: flex; gap: 24px; }
+.ct-fl { color: var(--paper-2); text-decoration: none; }
+.ct-fl:hover { color: var(--coral-lt); }
+.ct-fl:focus-visible { outline: 2px solid var(--coral-lt); outline-offset: 4px; }
+@media (max-width: 759px) { .ct-foot { row-gap: 16px; } .ct-foot nav { gap: 32px; } }
+.ct-svg { position: absolute; width: 0; height: 0; }

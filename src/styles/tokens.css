@@ -1,0 +1,76 @@
+/* Design tokens: every colour, type size, space and curve the page uses (docs/design-guide.md §2, values from the
+   reference canvas). Nothing outside this file writes a raw hex. */
+:root {
+  /* colour */
+  --paper: #FEFEFB;
+  --paper-2: #FBFAF3;
+  --white: #FFFFFF;
+  --ink: #111412;
+  --ink-2: #3A403C;
+  --teal: #0F6F74;
+  --deep: #0A4A50;
+  --forest: #142E2A;
+  --teal-2: #2E8A87;
+  --stone: #E6E3D6;
+  --pale: #D5E8E6;
+  --water-3: #CFE3E0;
+  --coral: #E08A73;
+  --coral-lt: #F0A792;
+  --coral-dk: #A84E3A;
+  --coral-dk-2: #974330;
+  /* not in the guide's table: the canvas uses it for the Menu/nav hover on the light header bar */
+  --coral-hover: #C25B40;
+  --blush: #E8C6BC;
+
+  /* translucent tones used by the canvas */
+  --ink-a06: rgba(17, 20, 18, .06);      /* picture box while loading */
+  --ink-a26: rgba(17, 20, 18, .26);      /* badge outline */
+  --ink-a30: rgba(17, 20, 18, .3);       /* badge outline on stone */
+  --paper-2-a40: rgba(251, 250, 243, .4); /* badge outline on dark cells */
+  --teal-a0: rgba(15, 111, 116, 0);      /* bloom falloff */
+  --scrim: rgba(17, 20, 18, .28);        /* page under the menu */
+  --bar-light: rgba(254, 254, 251, .9);  /* frosted header bar on paper */
+  --bar-dark: rgba(10, 46, 48, .55);     /* frosted header bar on About / Contact's water */
+
+  /* WebGL palettes (read by the fields with getComputedStyle) */
+  --grad-1: var(--forest);
+  --grad-2: var(--deep);
+  --grad-3: var(--teal);
+  --grad-4: var(--teal-2);
+  --grad-5: var(--coral);
+  --water-tint: var(--deep);
+  --water-band-1: var(--deep);
+  --water-band-2: var(--teal);
+  --water-band-3: var(--water-3);
+
+  /* type */
+  --font-sans: var(--font-neue), "Neue Montreal", Arial, sans-serif;
+  --font-accent: var(--font-rox), "Roxborough CF", Georgia, serif;
+  --t-display: clamp(40px, calc(1rem + 6vw - 8px), 104px);
+  --t-head: clamp(30px, calc(1rem + 2.4vw), 52px);
+  --t-lead: clamp(20px, calc(1.1rem + .55vw), 26px);
+  --t-sub: calc(var(--t-lead) - 4px);
+  --t-copy: calc(var(--t-lead) - 8px);
+  --t-body: clamp(17px, calc(1rem + .2vw), 19px);
+  --t-desc: calc(var(--t-body) - 4px);
+  --t-small: 14px;
+  --t-name: clamp(84px, min(14.4vw, 28vh), 284px);
+
+  /* space */
+  --pad: clamp(20px, 4vw, 56px);
+  --gutter: clamp(24px, 4vw, 64px);
+  --sec-y: clamp(112px, 20vh, 224px);
+  --sec-gap: clamp(72px, 12vh, 144px);
+  --header-h: 64px;
+
+  /* motion */
+  --ease-ui: cubic-bezier(.7, 0, .2, 1);
+}
+
+/* tablet (760–1023) and phone (<760) */
+@media (max-width: 1023px) {
+  :root { --t-copy: 17px; --t-desc: 16px; --sec-y: clamp(104px, 13vh, 152px); --sec-gap: clamp(56px, 8vh, 96px); }
+}
+@media (max-width: 759px) {
+  :root { --t-copy: 16px; --t-desc: 15px; --sec-y: 96px; --sec-gap: 56px; }
+}

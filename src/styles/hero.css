@@ -1,0 +1,89 @@
+/* Hero (#top). Reference markup 283–306; <helmet> 38, 115–116, 193, 199, 216–217, 228–234. */
+.hero { position: relative; z-index: 0; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; background: var(--paper); }
+
+/* CSS blooms: the no-WebGL fallback under the wash shader */
+.vn-fb {
+  position: absolute; inset: 0; z-index: 0;
+  background:
+    radial-gradient(ellipse 39% 45% at 100% 0%, var(--deep) 0%, var(--teal) 45%, var(--teal-a0) 100%),
+    radial-gradient(ellipse 22% 30% at 0% 100%, var(--deep) 0%, var(--teal) 40%, var(--teal-a0) 100%),
+    var(--paper);
+}
+@media (max-aspect-ratio: 1/1) {
+  .vn-fb {
+    background:
+      radial-gradient(ellipse 62% 30% at 100% 0%, var(--deep) 0%, var(--teal) 45%, var(--teal-a0) 100%),
+      radial-gradient(ellipse 40% 18% at 0% 100%, var(--deep) 0%, var(--teal) 40%, var(--teal-a0) 100%),
+      var(--paper);
+  }
+}
+
+/* the name group */
+.vn-name { position: absolute; left: var(--pad); top: calc(var(--header-h) + clamp(28px, 7vh, 72px)); z-index: 3; display: flex; flex-direction: column; align-items: flex-start; }
+.vn-name h1 { margin: 0; font-weight: 400; font-size: var(--t-name); line-height: .8; letter-spacing: -0.03em; white-space: nowrap; color: var(--ink); }
+.vn-l1 { display: block; }
+.vn-l2 { display: block; font-size: .5em; margin-top: .12em; text-align: right; }
+.vn-role { display: block; margin: clamp(32px, 5vh, 56px) 0 0; font-size: clamp(26px, calc(1.65vw + 8px), 33px); line-height: 1.25; letter-spacing: -0.015em; color: var(--ink); font-weight: 400; white-space: normal; text-align: right; }
+.vn-base { display: inline-block; width: 0; height: 0; }   /* baseline probe for the GL capture */
+
+/* desktop: the name group sits in the left half, right-aligned to the centre line, mirroring the description's
+   distance from it on the other side */
+@media (min-width: 1024px) {
+  .vn-name { left: auto; right: calc(var(--pad) + (100% - 2 * var(--pad) - var(--gutter)) / 2 + var(--gutter)); align-items: flex-end; }
+}
+
+/* phones: the block under the V that lets "Nadh" start beneath the i:
+   a coral field with an ink square set in its foot, like a full stop before "Nadh" */
+.vn-nblk { display: none; }
+.vn-nblk i { position: absolute; inset: 0; }
+.nb-c { background: var(--coral); }
+.nb-k { background: var(--ink); clip-path: inset(66% 0 0 calc(100% - .2312em)); }
+@media (max-width: 759px) {
+  .vn-nblk { display: inline-block; position: relative; height: .68em; margin-right: .14em; vertical-align: baseline; }
+  .vn-l1, .vn-l2, .vn-role { text-align: left; }
+}
+
+/* the hero name drawn in the water: the DOM name stays (readers, search, selection) but is not painted twice */
+.hero.is-text-in-gl .vn-name *:not(.vn-nblk):not(.vn-nblk i) { color: transparent !important; }
+
+/* description and actions, right half */
+.vn-desc {
+  position: absolute; z-index: 4;
+  left: calc(var(--pad) + (100% - 2 * var(--pad) - var(--gutter)) / 2 + var(--gutter)); right: var(--pad);
+  bottom: calc(clamp(40px, 7vh, 80px) + clamp(20px, 3vh, 36px));
+  display: flex; flex-direction: column; align-items: flex-start; gap: clamp(20px, 3.2vh, 32px);
+}
+.vn-desc p { margin: 0; font-size: clamp(17px, 1.65vw, 25px); line-height: 1.3; letter-spacing: -0.02em; text-align: left; text-wrap: pretty; color: var(--ink); }
+@media (max-width: 759px) {
+  .vn-desc { left: var(--pad); right: var(--pad); width: auto; bottom: calc(clamp(40px, 7vh, 80px) * 1.5 + 16px); }
+}
+.vn-act { display: flex; align-items: center; gap: 8px; }
+.vn-act .vn-cta { gap: 22px; padding: 0 0 0 22px; }
+.vn-social { display: flex; align-items: center; gap: 2px; }
+.vn-social a { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; }
+
+/* Opening reveal (reference lines 118-123): #top's layers show only inside a circle that motion/opening.ts grows from
+   the centre. Background layers (blooms, WebGL wash) take the wider --vr2; the water canvas is never masked. With JS
+   off the 4s vnRevSafe animation clears the mask; .is-run stops it while the reveal is driven; reduced motion skips it. */
+#top[data-rev] > * {
+  -webkit-mask-image: radial-gradient(circle at var(--vx, 50%) var(--vy, 50%), #000 calc(var(--vr, 0px) - var(--vs, 90px)), transparent var(--vr, 0px));
+  mask-image: radial-gradient(circle at var(--vx, 50%) var(--vy, 50%), #000 calc(var(--vr, 0px) - var(--vs, 90px)), transparent var(--vr, 0px));
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  animation: vnRevSafe .01s linear 4s forwards;
+}
+#top[data-rev] > .vn-fb, #top[data-rev] > [data-gl] {
+  -webkit-mask-image: radial-gradient(circle at var(--vx, 50%) var(--vy, 50%), #000 calc(var(--vr2, 0px) - var(--vs, 90px)), transparent var(--vr2, 0px));
+  mask-image: radial-gradient(circle at var(--vx, 50%) var(--vy, 50%), #000 calc(var(--vr2, 0px) - var(--vs, 90px)), transparent var(--vr2, 0px));
+}
+#top[data-rev] > [data-water] { -webkit-mask-image: none; mask-image: none; }
+#top[data-rev].is-run > * { animation: none; }
+@keyframes vnRevSafe { to { -webkit-mask-image: none; mask-image: none; } }
+@media (prefers-reduced-motion: reduce) { #top[data-rev] > * { -webkit-mask-image: none !important; mask-image: none !important; } }
+
+/* WebGL (webgl/islands/HeroGL): one canvas over the CSS blooms that draws the wash and the water over it. Made late,
+   during a reveal that started without it, it takes the background layers' wider mask (--vr2). */
+.hero > [data-water] { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; display: block; pointer-events: none; }
+#top[data-rev] > [data-water].vn-late {
+  -webkit-mask-image: radial-gradient(circle at var(--vx, 50%) var(--vy, 50%), #000 calc(var(--vr2, 0px) - var(--vs, 90px)), transparent var(--vr2, 0px));
+  mask-image: radial-gradient(circle at var(--vx, 50%) var(--vy, 50%), #000 calc(var(--vr2, 0px) - var(--vs, 90px)), transparent var(--vr2, 0px));
+}

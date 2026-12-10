@@ -1,0 +1,96 @@
+/* Header and menu (reference <helmet>: 123–166, 235–242; header markup 246–260, menu 261–281). */
+
+/* ---------- header ---------- */
+.hd {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 8000;
+  display: flex; align-items: center; gap: 24px; height: var(--header-h); padding: 0 var(--pad);
+  font-family: var(--font-sans); font-size: 15px; line-height: 1.5; font-weight: 500; letter-spacing: -0.008em; color: var(--ink);
+}
+.hd-status { flex: 1 1 0; min-width: 0; height: 22px; overflow: hidden; display: flex; flex-wrap: wrap; gap: 0 20px; font-size: 14px; line-height: 22px; }
+.hd-avail { display: inline-flex; align-items: center; gap: 8px; }
+.hd-loc { font-weight: 300; opacity: .85; }
+.hd-right { flex: none; display: flex; align-items: center; gap: 28px; color: var(--paper-2); }
+.hd-nav { height: 44px; overflow: hidden; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 28px; font-size: 14px; line-height: 44px; max-width: clamp(0px, calc((100vw - 720px) * 999), 420px); }
+.hd-nav a { transition: color .2s ease; }
+/* At 720px and below the nav collapses to zero width (the menu carries the same links): take it out of the tab order
+   and the accessibility tree too, so keyboard focus never lands on a link nobody can see. */
+@media (max-width: 720px) { .hd-nav { visibility: hidden; } }
+.hd-menu { display: inline-flex; align-items: center; gap: 10px; background: none; border: 0; padding: 0; min-height: 44px; color: var(--coral-lt); font: inherit; font-size: 15px; letter-spacing: inherit; cursor: pointer; transition: color .2s ease; }
+
+.vn-on-bloom a:hover, .vn-on-bloom button:hover { color: var(--coral-lt); }
+
+[data-hd] { transition: translate .55s var(--ease-ui), background-color .35s ease, color .35s ease; }
+[data-hd].is-hid { translate: 0 -105%; }
+[data-hd] .vn-on-bloom { transition: color .35s ease; }
+[data-hd][data-theme=light] { color: var(--ink) !important; background: var(--bar-light); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+[data-hd][data-theme=light] .vn-on-bloom { color: var(--ink) !important; }
+[data-hd][data-theme=light] [data-menu-open] { color: var(--ink) !important; }
+[data-hd][data-theme=light] [data-menu-open] span { background: var(--coral) !important; }
+[data-hd][data-theme=light] .vn-on-bloom a:hover, [data-hd][data-theme=light] [data-menu-open]:hover { color: var(--coral-hover) !important; }
+[data-hd][data-theme=dark] { color: var(--paper-2) !important; background: var(--bar-dark); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+[data-hd][data-theme=dark] .vn-on-bloom { color: var(--paper-2) !important; }
+[data-hd][data-theme=dark] [data-menu-open] { color: var(--coral-lt) !important; }
+/* Opening reveal (reference lines 156-157, 167): the header shares #top's circle (--vr). vnRevSafe lives in hero.css. */
+[data-hd][data-rev] {
+  -webkit-mask-image: radial-gradient(circle at var(--vx, 50%) var(--vy, 50%), #000 calc(var(--vr, 0px) - var(--vs, 90px)), transparent var(--vr, 0px));
+  mask-image: radial-gradient(circle at var(--vx, 50%) var(--vy, 50%), #000 calc(var(--vr, 0px) - var(--vs, 90px)), transparent var(--vr, 0px));
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  animation: vnRevSafe .01s linear 4s forwards;
+}
+[data-hd][data-rev].is-run { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  [data-hd] { transition: none; }
+  [data-hd][data-rev] { -webkit-mask-image: none !important; mask-image: none !important; }
+}
+
+/* logo: the VN monogram in a deep-teal tile, the coral square as its full stop; on the dark bar the tile turns off-white */
+.vn-logo { display: inline-flex; line-height: 0; }
+.vn-logo .lg-bg { fill: var(--deep); transition: fill .35s ease; }
+.vn-logo .lg-fg { stroke: var(--paper-2); transition: stroke .35s ease; }
+.vn-logo .lg-dot { fill: var(--coral); }
+[data-hd][data-theme=dark] .vn-logo .lg-bg { fill: var(--paper-2); }
+[data-hd][data-theme=dark] .vn-logo .lg-fg { stroke: var(--deep); }
+.vn-logo:hover .lg-bg { fill: var(--forest); }
+.vn-logo:focus-visible { outline: 2px solid var(--coral); outline-offset: 4px; }
+
+/* Touch targets of at least 44px (guide), enlarged with an invisible hit area so nothing moves. */
+.vn-logo, .hd-nav a { position: relative; }
+.vn-logo::before { content: ""; position: absolute; inset: -6px; }
+.hd-nav a::before { content: ""; position: absolute; inset: 0 -8px; }
+
+/* ---------- menu ---------- */
+.vn-menu { position: fixed; inset: 0; z-index: 9000; visibility: hidden; pointer-events: none; font-family: var(--font-sans); font-weight: 500; letter-spacing: -0.008em; }
+.vn-menu.is-on { visibility: visible; pointer-events: auto; }
+.mn-scrim { position: absolute; inset: 0; background: var(--scrim); opacity: 0; }
+.mn-sheet { position: absolute; top: 0; right: 0; bottom: 0; width: max(50vw, min(100vw, 520px)); color: var(--paper-2); --mn-fs: clamp(40px, 4.4vw, 72px); }
+@media (max-width: 759px) { .mn-sheet { width: 100vw; } }
+.mn-sheet > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.mn-bg, .mn-body {
+  -webkit-mask-image: radial-gradient(circle at var(--mx, 100%) var(--my, 0px), #000 calc(var(--mr, 0px) - var(--ms, 90px)), transparent var(--mr, 0px));
+  mask-image: radial-gradient(circle at var(--mx, 100%) var(--my, 0px), #000 calc(var(--mr, 0px) - var(--ms, 90px)), transparent var(--mr, 0px));
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+}
+.mn-bg { position: absolute; inset: 0; background: radial-gradient(ellipse 80% 60% at 20% 100%, var(--teal) 0%, var(--teal-a0) 70%), var(--deep); }
+.vn-menu.has-grad .mn-bg { display: none; }
+.mn-body { position: relative; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; padding: 0 var(--pad) clamp(28px, 5vh, 48px) clamp(32px, 5vw, 88px); }
+.mn-top { flex: none; height: var(--header-h); display: flex; align-items: center; justify-content: flex-end; }
+.mn-x { display: inline-flex; align-items: center; gap: 10px; background: none; border: 0; padding: 0; min-height: 44px; color: var(--coral-lt); font: inherit; font-size: 15px; letter-spacing: inherit; cursor: pointer; }
+.mn-x span { width: 7px; height: 7px; background: currentColor; display: inline-block; transform: rotate(45deg); }
+.mn-x:focus-visible, .mn-a:focus-visible, .mn-fl:focus-visible { outline: 2px solid var(--coral-lt); outline-offset: 6px; }
+.mn-list { list-style: none; margin: auto 0; padding: clamp(24px, 4vh, 48px) 0; display: flex; flex-direction: column; gap: clamp(2px, .8vh, 10px); }
+.mn-a { display: inline-flex; align-items: flex-start; gap: clamp(16px, 1.6vw, 28px); color: inherit; text-decoration: none; transition: opacity .45s ease; }
+.mn-i { flex: none; width: 2ch; margin-top: calc(var(--mn-fs) * .2); font-size: 14px; line-height: 1; font-weight: 400; font-variant-numeric: tabular-nums; opacity: .55; transition: color .45s ease, opacity .45s ease; }
+.mn-w { display: block; clip-path: inset(0 -1em); font-size: var(--mn-fs); line-height: 1.12; letter-spacing: -0.03em; font-weight: 400; }
+.mn-in { display: block; }
+.mn-t { display: block; position: relative; white-space: nowrap; transition: transform .7s var(--ease-ui); }
+.mn-t::after { content: attr(data-t); position: absolute; left: 0; top: 100%; font-family: var(--font-accent); color: var(--coral-lt); }
+.mn-list:hover .mn-a { opacity: .38; }
+.mn-list .mn-a:hover { opacity: 1; }
+.mn-a:hover .mn-t, .mn-a:focus-visible .mn-t { transform: translateY(-100%); }
+.mn-a:hover .mn-i, .mn-a:focus-visible .mn-i { opacity: 1; color: var(--coral-lt); }
+.mn-foot { flex: none; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px 32px; font-size: 14px; font-weight: 400; }
+.mn-foot > div { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+.mn-fl { color: inherit; text-decoration: none; opacity: .8; transition: opacity .25s ease, color .25s ease; }
+.mn-fl:hover { opacity: 1; color: var(--coral-lt); }
+.mn-clock { opacity: .6; }
+@media (prefers-reduced-motion: reduce) { .mn-t, .mn-a, .mn-i { transition: none; } .mn-t::after { display: none; } .mn-a:hover .mn-t { transform: none; } .mn-a:hover .mn-i { color: var(--coral-lt); } }

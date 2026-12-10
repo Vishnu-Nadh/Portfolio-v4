@@ -1,0 +1,94 @@
+"use client";
+
+import { useEffect } from "react";
+import { useMotion } from "./MotionProvider";
+import { HeroMotion } from "./hero";
+import { openingReveal } from "./opening";
+import { Reveals } from "./reveal";
+import { aboutUnderline, CoverParallax, impactCounters, whatBackground, whatFill, whatRefs, WorkMotion } from "./sections";
+
+/** document.fonts.load for a family list held in a CSS variable (next/font's generated names). */
+function loadFont(varName: string) {
+  const fam = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+  return fam ? document.fonts.load("400 100px " + fam) : Promise.resolve([]);
+}
+
+/**
+ * The page's motion, attached in the reference's mount order: hero entry and fits, What I do, Impact, Experience,
+ * the About slide-over, About's underline, text reveals, then the What I do fills. Once fonts are in (or 350ms), the
+ * opening reveal runs and starts the hero entry. Holds no content; renders nothing.
+ */
+export default function PageMotion() {
+  const m = useMotion();
+  useEffect(() => {
+    const root = document.getElementById("top");
+    if (!root) return;
+    const offs: (() => void)[] = [];
+    let dead = false,
+      cancelReveal = () => {};
+
+    const hero = new HeroMotion(m, root);
+    m.setHero(hero);
+    offs.push(hero.prepare());
+
+    const rv = new Reveals(m);
+    const xpSec = document.querySelector<HTMLElement>("[data-xp]");
+    const work = xpSec ? new WorkMotion(m, xpSec, rv) : null;
+    const covers = new CoverParallax(m);
+
+    const remeasure = () => {
+      hero.measure();
+      work?.measure();
+      covers.measure();
+    };
+    // fonts first (or 350ms, whichever is sooner), then the fits, the opening reveal and the entry; the fits run again
+    // once fonts land
+    const fl = document.fonts
+      ? Promise.all([loadFont("--font-neue"), loadFont("--font-rox")]).then(() => document.fonts.ready).catch(() => {})
+      : Promise.resolve();
+    // The reference makes its WebGL fields synchronously before this race starts, so its reveal always has the hero
+    // water (the rim) and never compiles shaders mid-way. Here the hero water is a lazy island: wait for it first (when
+    // the hero is near view and motion is on; at most 2.5s), then the reference's race: fonts, or 350ms.
+    const b = root.getBoundingClientRect(),
+      heroNear = b.bottom > -120 && b.top < window.innerHeight + 120;
+    const gl = m.reduce || !heroNear ? Promise.resolve() : Promise.race([m.whenHeroWater(), new Promise((r) => setTimeout(r, 2500))]);
+    gl.then(() => Promise.race([fl, new Promise((r) => setTimeout(r, 350))])).then(() => {
+      if (dead) return;
+      remeasure();
+      cancelReveal = openingReveal(m, () => hero.start());
+    });
+    fl.then(() => {
+      if (!dead) remeasure();
+    });
+
+    const W = whatRefs();
+    offs.push(impactCounters(m));
+    if (work) offs.push(work.init());
+    offs.push(covers.init());
+    offs.push(aboutUnderline(m));
+    rv.init((el) => !!(work && work.pinned && el.closest("[data-xp-item]")));
+    offs.push(() => rv.dispose());
+    if (W) offs.push(whatFill(m, W));
+    if (work && work.pinned && work.on >= 0) work.reveal(xpSec!.querySelectorAll<HTMLElement>("[data-xp-item]")[work.on]);
+    if (W) offs.push(whatBackground(m, W));
+
+    const ro = new ResizeObserver(() => hero.measure());
+    ro.observe(root);
+    const onResize = () => {
+      work?.measure();
+      covers.measure();
+    };
+    window.addEventListener("resize", onResize);
+
+    return () => {
+      dead = true;
+      cancelReveal();
+      ro.disconnect();
+      window.removeEventListener("resize", onResize);
+      hero.dispose();
+      offs.forEach((f) => f());
+      m.setHero(null);
+    };
+  }, [m]);
+  return null;
+}
