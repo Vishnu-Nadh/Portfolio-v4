@@ -12,8 +12,8 @@ import { WaterField } from "../water/WaterField";
 /**
  * What I do pictures in the water (reference initWorksWater; fine pointers, no reduced motion): one fixed,
  * screen-sized canvas over the grid draws each picture at its cell, refracted by the pointer's ripples, edges
- * straight. The <img>s stay in the page (links, alt, fallback) and go transparent once their texture has faded in
- * (0.6s). It draws only while the section is near view and something changes; the sim settles 8s after the last drop.
+ * straight; each texture fades in over 0.6s. The <img>s stay in the page and visible beneath (alt, fallback, and
+ * the edge rows the canvas leaves on fractional pixels: see sections.css). It draws only while the section is near view and something changes; the sim settles 8s after the last drop.
  */
 export default function WorksWater() {
   const m = useMotion();
@@ -96,10 +96,6 @@ function runWorks(m: MotionEngine, W: NonNullable<ReturnType<typeof whatRefs>>, 
     }
     return false;
   };
-  const unGl = () => {
-    W.media.forEach((mm) => mm.classList.remove("is-gl"));
-    W.sec.classList.remove("is-gl");
-  };
   f.post = (gl, props, colors, reduce) => {
     const P = f.P.works!,
       u = P.u;
@@ -133,10 +129,6 @@ function runWorks(m: MotionEngine, W: NonNullable<ReturnType<typeof whatRefs>>, 
       gl.activeTexture(gl.TEXTURE1 + i);
       gl.bindTexture(gl.TEXTURE_2D, t.tex);
       gl.uniform1i(u["uI" + i], 1 + i);
-      if (t.a >= 1 && !mm.classList.contains("is-gl")) {
-        mm.classList.add("is-gl");
-        W.sec.classList.add("is-gl");
-      }
     });
     gl.uniform4fv(u.uR, R);
     gl.uniform4fv(u.uC, Cc);
@@ -146,7 +138,6 @@ function runWorks(m: MotionEngine, W: NonNullable<ReturnType<typeof whatRefs>>, 
     gl.uniform3fv(u.uTint, colors.tint);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
-  f.onLost = unGl;
   const hub = waterHub(m);
   hub.add(f, false);
   // shown while the section is near view
@@ -164,7 +155,6 @@ function runWorks(m: MotionEngine, W: NonNullable<ReturnType<typeof whatRefs>>, 
     io.disconnect();
     loads.forEach((x) => x());
     hub.remove(f);
-    unGl();
     T.forEach((t) => t.tex && f.gl && f.gl.deleteTexture(t.tex));
     f.dispose();
     cv.remove();

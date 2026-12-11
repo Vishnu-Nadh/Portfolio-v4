@@ -30,6 +30,11 @@ const WD_BG = [
 ]; // off-white --paper-2, white --white
 /** Cell colours in fill order: forest, teal, stone, forest. */
 const CELLS = ["wd-c1", "wd-c2", "wd-c3", "wd-c1"];
+/** Forest and teal read as dark ground for the custom cursor (data-cursor), but only once filled. */
+const darkCell = (c: HTMLElement, k: number, on: boolean) => {
+  if (on && CELLS[k % CELLS.length] !== "wd-c3") c.setAttribute("data-cursor", "dark");
+  else c.removeAttribute("data-cursor");
+};
 
 type WhatRefs = { sec: HTMLElement; panels: HTMLElement[]; media: HTMLElement[]; imgs: HTMLImageElement[]; texts: HTMLElement[] };
 
@@ -87,6 +92,7 @@ export function whatFill(m: MotionEngine, W: WhatRefs): Cleanup {
   cells.forEach((c, k) => {
     c.classList.remove(CELLS[k % CELLS.length]);
     c.classList.add("wd-pre");
+    darkCell(c, k, false);
   });
   // same response as the picture warp: its amplitude eases in exponentially (rate 6/s), so the fill does too
   const ease = (t: number) => (1 - Math.exp(-7.5 * t)) / (1 - Math.exp(-7.5));
@@ -145,6 +151,7 @@ export function whatFill(m: MotionEngine, W: WhatRefs): Cleanup {
     m.tw(1.25, 0, ease, shape, () => {
       r.classList.remove("wd-pre");
       r.classList.add(cl);
+      darkCell(r, k, true);
       f.remove();
     });
   };
@@ -165,6 +172,7 @@ export function whatFill(m: MotionEngine, W: WhatRefs): Cleanup {
     cells.forEach((c, k) => {
       c.classList.remove("wd-pre");
       c.classList.add(CELLS[k % CELLS.length]);
+      darkCell(c, k, true);
       c.querySelectorAll(".wd-fill").forEach((x) => x.remove());
     });
   };

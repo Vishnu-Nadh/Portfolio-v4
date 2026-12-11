@@ -5,8 +5,8 @@ type Fitted = HTMLElement & { _fs?: string; _b?: string };
 
 /**
  * The name is fitted by measurement. Phones/tablets: the end of "Vishnu" lands on the line where the statement
- * starts. Desktop: the name is right-aligned to the centre line and may grow leftwards to the page margin, then
- * +12px. Capped so the name and its role line always clear the statement. Phones: the statement then follows the
+ * starts. Desktop: the name is right-aligned to the centre line and may grow leftwards to the page margin (the
+ * reference then added 12px; the owner removed that on 2026-12-11). Capped so the name and its role line always clear the statement. Phones: the statement then follows the
  * name instead of waiting at the foot.
  */
 export function fitName(root: HTMLElement, h: Fitted | null, d: Fitted | null) {
@@ -42,7 +42,7 @@ export function fitName(root: HTMLElement, h: Fitted | null, d: Fitted | null) {
     mt = parseFloat(getComputedStyle(role).marginTop) || 0,
     nameH = rr.top - mt - hb.top;
   const kH = (db.top - 32 - hb.top - mt - rr.height) / Math.max(1, nameH);
-  h.style.fontSize = (Math.max(84, Math.min(380, fs0 * Math.min(kW, kH))) + (wide ? 12 : 0)).toFixed(1) + "px"; // desktop: 12px past the fit
+  h.style.fontSize = Math.max(84, Math.min(380, fs0 * Math.min(kW, kH))).toFixed(1) + "px";
   // phones: the statement follows the name instead of waiting at the foot, so the open space below it is the
   // water (the tide and the corner bloom) rather than a blank band in the middle of the screen
   if (d._b == null) d._b = d.style.bottom;

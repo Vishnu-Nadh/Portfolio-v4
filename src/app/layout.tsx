@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { neueMontreal, roxborough } from "@/lib/fonts";
 import { person, site } from "@/content/site";
 import MotionProvider from "@/motion/MotionProvider";
+import Cursor from "@/components/chrome/Cursor";
 import "./globals.css";
 
 // Canonical, og:url and the card images resolve against the production origin (content/site.ts). The images are the
@@ -35,7 +36,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add(\"vn-js\")" }} />
       </head>
       <body>
-        <MotionProvider>{children}</MotionProvider>
+        <MotionProvider>
+          {children}
+          <Cursor />
+        </MotionProvider>
       </body>
     </html>
   );

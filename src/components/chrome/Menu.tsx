@@ -7,7 +7,7 @@ export default function Menu() {
   return (
     <div className="vn-menu" data-menu="" id="vn-menu" role="dialog" aria-modal="true" aria-label="Menu">
       <div className="mn-scrim" data-menu-scrim="" />
-      <div className="mn-sheet" data-menu-sheet="">
+      <div className="mn-sheet" data-menu-sheet="" data-cursor="dark">
         <div className="mn-bg" aria-hidden="true" />
         <div className="mn-body">
           <div className="mn-top">

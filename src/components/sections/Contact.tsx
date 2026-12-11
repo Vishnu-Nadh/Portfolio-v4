@@ -38,7 +38,7 @@ export default function Contact() {
           </div>
         </div>
       </div>
-      <div className="ct-water" data-ct-water="" aria-hidden="true" />
+      <div className="ct-water" data-ct-water="" data-cursor="dark" aria-hidden="true" />
       <footer className="ct-foot">
         <span>
           {person.location} <Clock /> {person.timeZoneLabel}

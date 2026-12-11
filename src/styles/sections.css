@@ -20,8 +20,9 @@
   .wd-text { display: flex; flex-direction: column; justify-content: center; padding: clamp(32px, 5.5vw, 104px); }
   .wd-text > *:not(.wd-fill) { max-width: 32em; }
 }
-.wd .wd-media.is-gl { background: transparent; }
-.wd .wd-media.is-gl img { opacity: 0; }
+/* The <img> stays visible under the water canvas (owner fix, 2026-12-11; the reference hid it once drawn). The canvas
+   covers it with the same picture, but its cell edges fall on fractional pixels the page snaps and the shader does
+   not: a hidden <img> left a 1px line of section colour at a picture's top or bottom on high-DPI screens. */
 .wd-title { margin: 0; font-weight: 400; font-size: var(--t-head); line-height: 1; letter-spacing: -0.035em; color: var(--ink); }
 .wd-sub { margin: clamp(14px, 2vh, 22px) 0 0; font-size: var(--t-sub); line-height: 1.25; letter-spacing: -0.015em; color: var(--coral-dk); }
 .wd-desc { margin: clamp(24px, 4vh, 40px) 0 0; max-width: 32em; font-size: var(--t-desc); line-height: 1.6; font-weight: 400; color: var(--ink-2); }

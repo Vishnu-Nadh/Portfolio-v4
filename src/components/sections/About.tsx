@@ -4,7 +4,7 @@ import SectionHeading from "@/components/ui/SectionHeading";
 /** About: theme gradient (WebGL, later) over a teal background; lead, paragraph and "Currently exploring". */
 export default function About() {
   return (
-    <section id="about" className="vn-sec ab" aria-labelledby="ab-title">
+    <section id="about" className="vn-sec ab" data-cursor="dark" aria-labelledby="ab-title">
       <SectionHeading id="ab-title" text={about.heading} />
       <p data-lines="" className="ab-lead">
         {about.lead}

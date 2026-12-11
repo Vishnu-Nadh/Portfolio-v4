@@ -32,6 +32,7 @@ export const ORDER = {
   header: 60,
   covers: 70,
   hero: 80,
+  cursor: 90,
 } as const;
 
 /** The opening reveal's circle as a WebGL field draws its rim (reference f.rev): centre, radius, feather, wobble. */

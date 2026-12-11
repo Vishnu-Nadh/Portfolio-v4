@@ -19,7 +19,7 @@ export default function Header() {
           {person.location} <Clock /> {person.timeZoneLabel}
         </span>
       </div>
-      <div className="vn-on-bloom hd-right">
+      <div className="vn-on-bloom hd-right" data-cursor="dark">
         <nav className="hd-nav" aria-label="Primary">
           {primaryNav.map((l) => (
             <a key={l.href} href={l.href}>

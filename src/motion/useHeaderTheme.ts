@@ -17,6 +17,7 @@ export function useHeaderTheme() {
   useEffect(() => {
     const hd = document.querySelector<HTMLElement>("[data-hd]");
     if (!hd) return;
+    const bloom = hd.querySelector<HTMLElement>(".vn-on-bloom");
     const H = { y: window.scrollY || 0, moved: 0, hid: false, theme: hd.getAttribute("data-theme") as Theme };
     const secs = ["#top", "#what", "#impact", "#work", "#about", "#contact"]
       .map((q) => document.querySelector<HTMLElement>(q))
@@ -51,6 +52,14 @@ export function useHeaderTheme() {
       if (th !== H.theme) {
         H.theme = th;
         hd.setAttribute("data-theme", th);
+        // custom cursor ground: the frosted bars decide for the whole header; on the hero only the light-on-bloom
+        // nav sits on dark (the rest of the header is clear, so the hero below decides)
+        if (th === "hero") hd.removeAttribute("data-cursor");
+        else hd.setAttribute("data-cursor", th);
+        if (bloom) {
+          if (th === "hero") bloom.setAttribute("data-cursor", "dark");
+          else bloom.removeAttribute("data-cursor");
+        }
       }
     }, ORDER.header);
   }, [m]);

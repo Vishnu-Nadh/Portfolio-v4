@@ -16,6 +16,7 @@ class WaterHub {
   private wLast = performance.now();
   private wOdd = false;
   private wAcc = 0;
+  private wY = -1;
   private rt: ReturnType<typeof setTimeout> | 0 = 0;
   private io: IntersectionObserver | null = null;
   private off: (() => void) | null = null;
@@ -144,7 +145,13 @@ class WaterHub {
     if (!this.WF.length || document.hidden) return;
     const idle = performance.now() - this.wLast > WATER_CFG.idleAfter * 1000;
     this.wOdd = !this.wOdd;
-    if (idle && this.wOdd) {
+    // Owner fix (2026-12-11): never skip a frame while the page is scrolling. The What I do pictures are drawn on a
+    // screen-fixed canvas, so a skipped frame left them a scroll step off their cells (wheel scrolling is not pointer
+    // input, so the idle clock ran on). The idle clock and the sim's timing are unchanged.
+    const y = window.scrollY,
+      moving = y !== this.wY;
+    this.wY = y;
+    if (idle && this.wOdd && !moving) {
       this.wAcc += dt; // 30fps when idle
       return;
     }

@@ -31,7 +31,11 @@ export default function WhatIDo() {
                 />
               </div>
               {/* Final colour in the HTML (no-JS and reduced motion); the motion layer resets it to wait and fill. */}
-              <div className={`wd-text ${CELL[i % CELL.length]}`} data-wd-text="">
+              <div
+                className={`wd-text ${CELL[i % CELL.length]}`}
+                data-wd-text=""
+                data-cursor={CELL[i % CELL.length] === "wd-c3" ? undefined : "dark"}
+              >
                 <h3 className="wd-title" data-lines="" data-warp="" id={d.id}>
                   {d.title}
                 </h3>

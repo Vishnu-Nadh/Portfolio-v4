@@ -94,3 +94,14 @@
 .mn-fl:hover { opacity: 1; color: var(--coral-lt); }
 .mn-clock { opacity: .6; }
 @media (prefers-reduced-motion: reduce) { .mn-t, .mn-a, .mn-i { transition: none; } .mn-t::after { display: none; } .mn-a:hover .mn-t { transform: none; } .mn-a:hover .mn-i { color: var(--coral-lt); } }
+
+/* custom cursor (owner's addition, not in the reference): mouse only, never with reduced motion (Cursor.tsx renders
+   nothing then). The outer box trails the pointer (eased in Cursor.tsx, not CSS); the square inside scales and recolours. */
+html.vn-curs, html.vn-curs * { cursor: none !important; }
+.vn-cur { position: fixed; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 2147483000; will-change: transform; opacity: 0; transition: opacity .3s ease; }
+.vn-cur.is-on { opacity: 1; }
+.vn-cur i { display: block; width: 8px; height: 8px; margin: -4px 0 0 -4px; background: var(--coral); transition: transform .35s cubic-bezier(.22,1,.36,1), background-color .3s ease; }
+.vn-cur.is-link i { transform: scale(1.75); }
+.vn-cur.is-down i { transform: scale(.7); }
+.vn-cur.is-link.is-down i { transform: scale(1.4); }
+.vn-cur.is-dark i { background: var(--coral-lt); }
