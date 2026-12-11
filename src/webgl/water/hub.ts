@@ -1,4 +1,4 @@
-import { FINE_POINTER, PROPS, WATER_CFG } from "@/config";
+import { CONTENT_MAX, FINE_POINTER, PROPS, WATER_CFG } from "@/config";
 import { wHex } from "@/lib/color";
 import { ORDER, type MotionEngine } from "@/motion/engine";
 import type { WaterColors, WaterField } from "./WaterField";
@@ -34,7 +34,11 @@ class WaterHub {
     const xpFull = window.innerWidth < 1024 && !!f.cv.closest(".xp"); // phones/tablets: the band fills Experience
     f.diagonal = f.cv.getAttribute("data-water-band") === "corner";
     f.bandEnabled = (xpFull || (fine && wide)) && f.cv.getAttribute("data-water-band") !== "none";
-    f.bandW = xpFull ? w : f.diagonal ? w * C.band.cornerSpread * 1.15 : Math.min((window.innerWidth * C.band.widthVw) / 100, w);
+    // past CONTENT_MAX the band keeps its edge where it falls on the centred content (40vw of the widest layout,
+    // plus the extra side margin)
+    const vw = window.innerWidth,
+      bandVw = (Math.min(vw, CONTENT_MAX) * C.band.widthVw) / 100 + Math.max(0, (vw - CONTENT_MAX) / 2);
+    f.bandW = xpFull ? w : f.diagonal ? w * C.band.cornerSpread * 1.15 : Math.min(bandVw, w);
     f.bandHalf = C.band.cornerSpread;
     f.resize();
   }

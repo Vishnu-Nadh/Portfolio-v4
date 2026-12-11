@@ -47,9 +47,26 @@ export function fitName(root: HTMLElement, h: Fitted | null, d: Fitted | null) {
   // water (the tide and the corner bloom) rather than a blank band in the middle of the screen
   if (d._b == null) d._b = d.style.bottom;
   d.style.bottom = d._b;
+  const nm = h.parentElement as Fitted,
+    rl = role as Fitted;
+  if (nm._b == null) nm._b = nm.style.top;
+  if (rl._b == null) rl._b = rl.style.marginTop;
+  nm.style.top = nm._b;
+  rl.style.marginTop = rl._b;
   if (narrow) {
     const d2 = d.getBoundingClientRect(),
-      want = role.getBoundingClientRect().bottom + Math.max(40, sb.height * 0.06);
+      H = sb.height,
+      gap = Math.max(40, H * 0.06);
+    // Owner's change (2026-12-11), on top of the reference: on tall phones the stack used to end high and leave a
+    // large empty foot. The foot is now held to 18% of the screen height (about the corner bloom's reach); whatever
+    // room is left over goes to the three gaps, the largest share between the role and the statement, so the name
+    // and its role still read as one group and the statement as the next.
+    const extra = Math.max(0, sb.bottom - (role.getBoundingClientRect().bottom + gap + d2.height) - H * 0.18);
+    if (extra > 0) {
+      nm.style.top = ((parseFloat(getComputedStyle(nm).top) || 0) + extra * 0.25).toFixed(1) + "px";
+      rl.style.marginTop = ((parseFloat(getComputedStyle(role).marginTop) || 0) + extra * 0.2).toFixed(1) + "px";
+    }
+    const want = role.getBoundingClientRect().bottom + gap + extra * 0.55;
     if (d2.top > want) d.style.setProperty("bottom", (sb.bottom - want - d2.height).toFixed(1) + "px", "important");
   }
 }
@@ -95,5 +112,8 @@ export function fitImpact() {
   subs.forEach((r) => {
     const f = fit(r, narrow ? lf : lf * 0.5);
     if (!narrow) r.style.setProperty("--fs", (f + 8).toFixed(1) + "px");
+    else r.style.setProperty("--fs", (f - 8).toFixed(1) + "px"); // owner's change (2026-12-11): phones, 8px under the fit
   });
+  // owner's change (2026-12-11): on phones every figure is 8px under its fit (set after the subs, which follow the lead's fit)
+  if (narrow) lead.style.setProperty("--fs", (lf - 8).toFixed(1) + "px");
 }

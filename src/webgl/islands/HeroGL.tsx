@@ -10,7 +10,7 @@ import { WashLayer } from "../wash/WashLayer";
 import { waterHub } from "../water/hub";
 import { WaterField } from "../water/WaterField";
 
-const BAND_SRC = "/images/what-architecture.webp";
+const BAND_SRC = "/images/architecture.webp";
 
 /**
  * Hero WebGL (reference initGL/renderGL, the hero's WaterField, initHeroTextGL/captureHero), in one context: the teal
@@ -107,7 +107,7 @@ export default function HeroGL() {
           off();
           TG.dead = true;
         };
-        hf.post = (gl, props, colors, reduce) => {
+        hf.post = (gl, props, _colors, reduce) => {
           if (TG.dead || !TG.tex || !TG.rect) return;
           const P = hf.P.text!,
             u = P.u,

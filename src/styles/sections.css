@@ -4,13 +4,15 @@
 .wd { position: relative; z-index: 1; background: var(--paper-2); }
 .wd-head { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; padding: clamp(56px, 11vh, 120px) var(--pad) 0; }
 /* one column on phones (picture, then its text cell); from tablet up a z-pattern grid of equal rows */
-.wd-track { display: grid; grid-template-columns: minmax(0, 1fr); padding: clamp(48px, 7vh, 80px) 0 var(--sec-y); }
+.wd-track { display: grid; grid-template-columns: minmax(0, 1fr); padding: clamp(48px, 7vh, 80px) 0; }   /* owner's change (2026-12-11): bottom matches top (was --sec-y) */
 .wd-panel { display: flex; flex-direction: column; }
+/* owner's change (2026-12-11): past the widest layout the grid stays --content-max wide and centred (edge to edge up to it) */
+.wd-track { max-width: var(--content-max); margin-inline: auto; }
 .wd-media { position: relative; aspect-ratio: 1 / 1; overflow: hidden; background: var(--ink-a06); }
 .wd-media img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .wd-text { position: relative; overflow: hidden; padding: clamp(28px, 8vw, 44px) clamp(24px, 6vw, 36px) clamp(32px, 9vw, 48px); }
 @media (min-width: 760px) {
-  .wd-track { grid-auto-rows: 1fr; padding-top: clamp(48px, 8vh, 96px); }
+  .wd-track { grid-auto-rows: 1fr; padding-block: clamp(48px, 8vh, 96px); }
   .wd-panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .wd-panel:nth-child(even) .wd-media { order: 2; }
   .wd-media { aspect-ratio: auto; align-self: stretch; }   /* rows are as tall as the tallest text cell; the picture fills its cell */
@@ -65,6 +67,26 @@
 .xp-stage { position: relative; padding: var(--sec-y) var(--pad); }
 .xp-stage > *:not(canvas) { position: relative; z-index: 1; }
 .xp-water { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+/* Owner's change (2026-12-11): until the water band is drawn (and without WebGL), a plain stand-in holds its place:
+   the band's palette (deep, teal, --water-3) at the bake's strength (.2), fading in from the left over 45% of the band
+   and out over its bottom 12%, as the baked glass does. It sits under the canvas and fades once .has-band is set
+   (webgl/islands/ExperienceBand.tsx). Where the band is drawn: the whole section on phones and tablets; on desktop the
+   left band (40% of the layout, plus the side margin past --content-max), and only for fine pointers, as in hub.ts. */
+.xp-stage::before {
+  position: absolute; z-index: 0; pointer-events: none;
+  background: linear-gradient(160deg, var(--water-band-1), var(--water-band-2) 50%, var(--water-band-3));
+  opacity: .2; transition: opacity .6s ease;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 45%), linear-gradient(to top, transparent, #000 12%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 45%), linear-gradient(to top, transparent, #000 12%);
+  mask-composite: intersect;
+}
+.xp-stage.has-band::before { opacity: 0; }
+@media (max-width: 1023px) { .xp-stage::before { content: ""; inset: 0; } }
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .xp.is-pinned .xp-stage::before { content: ""; top: 0; bottom: 0; left: 0; width: calc(min(100vw, var(--content-max)) * .4 + max(0px, (100vw - var(--content-max)) / 2)); }
+}
+@media (prefers-reduced-motion: reduce) { .xp-stage::before { transition: none; } }
 @media (min-width: 1024px) { .xp:not(.is-pinned) [data-water] { display: none; } }
 .xp-items { display: flex; flex-direction: column; gap: clamp(56px, 9vh, 104px); margin-top: clamp(48px, 8vh, 96px); }
 .xp-index { display: none; }

@@ -6,7 +6,7 @@ import type { Reveals } from "./reveal";
 // read from the scroll position inside the one loop, never from scroll events.
 
 /** run fn(el) once for each element, the first time it comes into view; returns the observer */
-export function onceInView(els: Element[], fn: (el: HTMLElement) => void, rootMargin?: string) {
+function onceInView(els: Element[], fn: (el: HTMLElement) => void, rootMargin?: string) {
   const io = new IntersectionObserver(
     (es) =>
       es.forEach((e) => {
@@ -31,7 +31,7 @@ const WD_BG = [
 /** Cell colours in fill order: forest, teal, stone, forest. */
 const CELLS = ["wd-c1", "wd-c2", "wd-c3", "wd-c1"];
 
-export type WhatRefs = { sec: HTMLElement; panels: HTMLElement[]; media: HTMLElement[]; imgs: HTMLImageElement[]; texts: HTMLElement[] };
+type WhatRefs = { sec: HTMLElement; panels: HTMLElement[]; media: HTMLElement[]; imgs: HTMLImageElement[]; texts: HTMLElement[] };
 
 export function whatRefs(): WhatRefs | null {
   const sec = document.querySelector<HTMLElement>("[data-wd]");

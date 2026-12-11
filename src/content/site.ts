@@ -1,7 +1,7 @@
 // All copy, roles, disciplines, figures and links, as written on the reference canvas (reference/Hero-v2.dc.html).
 // Components read from here, so copy edits never touch layout.
 
-export type Link = { label: string; href: string; external?: boolean };
+type Link = { label: string; href: string; external?: boolean };
 
 export const person = {
   name: "Vishnu Nadh",
@@ -30,10 +30,10 @@ export const site = {
   themeColor: "#0A4A50",
   locale: "en_IN",
   /**
-   * The production origin (e.g. "https://example.com"), from SITE_URL at build time. Canonical, Open Graph url,
-   * sitemap.xml and robots.txt's Sitemap line need it; until it is set they are left out rather than guessed.
+   * The production origin, without a trailing slash: canonical, Open Graph url and image, sitemap.xml, robots.txt and
+   * llms.txt use it. SITE_URL at build time overrides it (a preview deployment, say).
    */
-  url: (process.env.SITE_URL || "").replace(/\/+$/, "") || null,
+  url: (process.env.SITE_URL || "https://www.vishnunadh.com").replace(/\/+$/, ""),
 } as const;
 
 /** Header nav (shown above 720px). */
@@ -58,7 +58,7 @@ export const hero = {
   cta: "Email me",
 };
 
-export type Discipline = {
+type Discipline = {
   id: string;
   title: string;
   subtitle: string;
@@ -77,7 +77,7 @@ export const whatIDo = {
       description:
         "Engineering React applications, multi-tenant SaaS platforms, and reusable component systems that scale across products. Shared, theme-aware components create a consistent foundation across customer dashboards and hundreds of independently configured websites.",
       tools: ["React 19", "TypeScript", "Multi-tenant SaaS", "Component Architecture", "Design Systems", "Auth0"],
-      image: { src: "/images/what-architecture.webp", width: 1800, height: 1200, position: "50% 50%" },
+      image: { src: "/images/architecture.webp", width: 1024, height: 1024, position: "50% 50%" },
     },
     {
       id: "wd-h2",
@@ -86,7 +86,7 @@ export const whatIDo = {
       description:
         "Improving rendering, bundle size, lazy loading, image delivery, caching, and technical SEO across customer websites. Structured data, Open Graph, sitemaps, robots.txt, llms.txt, and crawler-friendly rendering support search and AI discoverability.",
       tools: ["Web Performance", "Technical SEO", "JSON-LD", "Open Graph", "Sitemaps", "Prerender.io", "Caching", "Next.js"],
-      image: { src: "/images/what-performance.webp", width: 1200, height: 1800, position: "50% 44%" },
+      image: { src: "/images/performance.webp", width: 941, height: 941, position: "50% 40%" },
     },
     {
       id: "wd-h3",
@@ -95,7 +95,7 @@ export const whatIDo = {
       description:
         "Turning Figma designs into responsive, maintainable interfaces with consistent design systems, reusable components, and theme-aware UI. Outside core product work, I explore creative development, smooth scrolling, motion, and browser-based 3D.",
       tools: ["UI/UX", "Figma-to-Code", "Design Systems", "GSAP", "Framer Motion", "Lenis", "Three.js"],
-      image: { src: "/images/what-uiux.webp", width: 1800, height: 1071, position: "34% 55%" },
+      image: { src: "/images/uiux.webp", width: 1080, height: 1080, position: "35% 60%" },
     },
     {
       id: "wd-h4",
@@ -104,7 +104,7 @@ export const whatIDo = {
       description:
         "Building AI-integrated applications and development workflows using the OpenAI Apps SDK, MCP servers, coding agents, and automated tests. I focus on practical integrations, tenant-aware access, and keeping quality and maintainability central.",
       tools: ["OpenAI Apps SDK", "MCP", "Python", "Codex", "Claude Code", "Claude Design", "Vitest", "QA Automation"],
-      image: { src: "/images/what-intelligence.webp", width: 1800, height: 1200, position: "30% 50%" },
+      image: { src: "/images/intelligence.webp", width: 1254, height: 1254, position: "50% 45%" },
     },
   ] satisfies Discipline[],
 };

@@ -11,7 +11,7 @@ export function menuGradient(sheet: HTMLElement): GradientField | null {
   const bg = sheet.querySelector(".mn-bg");
   if (bg) bg.after(cv);
   else sheet.prepend(cv);
-  const G = new GradientField(cv, false);
+  const G = new GradientField(cv);
   if (!G.gl) {
     G.dispose();
     cv.remove();

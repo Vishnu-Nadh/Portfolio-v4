@@ -6,10 +6,10 @@ export type Uniforms = Record<string, WebGLUniformLocation | null>;
 export type Program = { p: WebGLProgram; u: Uniforms };
 
 /** Full-screen triangle, attribute 0 = `p` (reference: [-1,-1, 3,-1, -1,3]). */
-export const TRI = new Float32Array([-1, -1, 3, -1, -1, 3]);
+const TRI = new Float32Array([-1, -1, 3, -1, -1, 3]);
 
 /** Started, not yet checked: compiling and linking run off the main thread until its status is first read. */
-export type Pending = { p: WebGLProgram; vs: WebGLShader | null; fs: WebGLShader | null; warn: boolean };
+type Pending = { p: WebGLProgram; vs: WebGLShader | null; fs: WebGLShader | null; warn: boolean };
 
 /** KHR_parallel_shader_compile, enabled before any compile so status can be polled instead of waited on. */
 function parallel(gl: GL): KHR_parallel_shader_compile | null {

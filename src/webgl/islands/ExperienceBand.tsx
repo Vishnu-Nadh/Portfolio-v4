@@ -6,7 +6,7 @@ import { makeCanvas } from "../core/gl";
 import { waterHub } from "../water/hub";
 import { WaterField } from "../water/WaterField";
 
-const BAND_SRC = "/images/what-architecture.webp";
+const BAND_SRC = "/images/architecture.webp";
 
 /**
  * Experience water (the reference's [data-water] canvas in .xp-stage): the ribbed-glass band baked from the first
@@ -34,9 +34,18 @@ export default function ExperienceBand() {
       }
       hub.add(f);
       added = true;
+      // the CSS stand-in (.xp-stage::before) gives way once the band is baked and drawn, and returns if it goes
+      let on = false;
+      unAfter = hub.onAfter(() => {
+        const now = f.ok && f.bandEnabled && !!f.glassTex;
+        if (now !== on) stage.classList.toggle("has-band", (on = now));
+      });
     });
+    let unAfter = () => {};
     return () => {
       dead = true;
+      unAfter();
+      stage.classList.remove("has-band");
       if (added) hub.remove(f);
       f.dispose();
       cv.remove();

@@ -8,7 +8,7 @@ import { fitName } from "@/motion/fit";
 
 // The name is fitted by measurement (motion/fit.ts). Run once here, as the hero is parsed and before first paint, and
 // again when the fonts are in, so the fit made after hydration finds nothing to change (no layout shift). Same
-// function: its compiled source is inlined. The motion layer's own fits (resize, fonts) follow as before.
+// function: its compiled source is inlined. The elements it writes styles on are marked suppressHydrationWarning. The motion layer's own fits (resize, fonts) follow as before.
 const FIT_NOW = `(function(){var r=document.getElementById("top");if(!r)return;var f=${fitName.toString()};var go=function(){try{f(r,r.querySelector("h1"),r.querySelector("[data-desc]"))}catch(e){}};go();if(document.fonts)document.fonts.ready.then(go)})()`;
 
 /**
@@ -20,7 +20,7 @@ export default function Hero() {
     <section className="vn-sec hero" id="top" aria-label="Introduction" data-rev="">
       <div className="vn-fb" aria-hidden="true" data-premask="" style={premask("--vr2")} />
 
-      <div className="vn-name" data-premask="" style={premask("--vr")}>
+      <div className="vn-name" data-premask="" style={premask("--vr")} suppressHydrationWarning>
         <h1 suppressHydrationWarning>
           <span className="vn-sr">{`${person.name}, ${person.role}`}</span>
           <span className="vn-l1" aria-hidden="true">
@@ -34,7 +34,7 @@ export default function Hero() {
             <SplitText text={person.last} line="2" accentFirst />
             <span className="vn-base" data-baseline="" />
           </span>
-          <span className="vn-role" aria-hidden="true">
+          <span className="vn-role" aria-hidden="true" suppressHydrationWarning>
             {person.roleLines.map((l, i) => (
               <Fragment key={i}>
                 {i > 0 && <br />}

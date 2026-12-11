@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# design hand-off and guidance: kept locally, not part of the site
+/docs/
+/reference/
+/vendor/
+/CLAUDE.md
+/AGENTS.md

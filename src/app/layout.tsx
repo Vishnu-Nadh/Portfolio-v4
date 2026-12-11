@@ -4,10 +4,11 @@ import { person, site } from "@/content/site";
 import MotionProvider from "@/motion/MotionProvider";
 import "./globals.css";
 
-// Open Graph and Twitter cards carry text only for now: the 1200x630 image is out of scope until the owner asks
-// (CLAUDE.md). Canonical and og:url need the production origin (SITE_URL); without it they are omitted.
+// Canonical, og:url and the card images resolve against the production origin (content/site.ts). The images are the
+// logo (app/opengraph-image.tsx, app/twitter-image.tsx), as the owner asked.
 export const metadata: Metadata = {
-  ...(site.url ? { metadataBase: new URL(site.url), alternates: { canonical: "/" } } : {}),
+  metadataBase: new URL(site.url),
+  alternates: { canonical: "/" },
   title: site.title,
   description: site.description,
   authors: [{ name: person.name }],
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
     description: site.description,
     siteName: person.name,
     locale: site.locale,
-    ...(site.url ? { url: "/" } : {}),
+    url: "/",
   },
   twitter: { card: "summary", title: site.title, description: site.description },
 };

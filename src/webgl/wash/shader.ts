@@ -1,6 +1,6 @@
 // GENERATED VERBATIM from reference/Hero-v2.dc.html lines 481-524 (only `export` added). Do not edit or retune.
 
-export const VN_PREC = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n';
+const VN_PREC = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n';
 export const VN_VS = 'attribute vec2 p; varying vec2 vUv; void main(){ vUv = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }';
 export const VN_FS = VN_PREC + `
 uniform vec2 uRes;

@@ -1,8 +1,10 @@
 // Tuning in one place (docs/design-guide.md: "config.ts mirroring the canvas's WATER_CFG"). Values are copied verbatim
 // from reference/Hero-v2.dc.html; do not retune here without the owner.
 
-/** Layout breakpoints (width only). Mouse-only behaviour is gated by FINE_POINTER, never by width. */
-export const BREAK = { tablet: 760, desktop: 1024 } as const;
+/** The widest layout (px); past it the content is centred (styles/tokens.css --content-max). Owner's change, 2026-12-11. */
+export const CONTENT_MAX = 1600;
+
+/** Mouse-only behaviour is gated by this media query, never by width. */
 export const FINE_POINTER = "(hover: hover) and (pointer: fine)";
 
 /** What I do cell colours, in fill order (the "Impact section colour fields" sheet, forest in place of the coral). */
@@ -41,7 +43,7 @@ export const WATER_CFG = {
   rings: { max: 8, speed: 150, wavelength: 36, height: 0.8, life: 2.2, trail: 0.72, trailStrength: 0.3 },
   bake: {
     stretch: 2.4, alpha: 0.2, fadeIn: 0.45, bayerCell: 4, levels: 3, contrast: 1.0, brightness: 0.0,
-    glassAngle: 118.36, glassSize: 96.4, glassSmooth: 0.99, frost: 0.022, glassAmount: 490, bottomFade: 0.12, supersample: 6,
+    glassAngle: 118.36, glassSize: 96.4, glassSmooth: 0.99, frost: 0.022, glassAmount: 490, bottomFade: 0.12,
   },
   band: {
     widthVw: 40, cornerSpread: 1 / 3, minWidth: 768, pitch: 150, lensDrift: 6, lensSmooth: 0.96, lensAmount: 30,
@@ -57,7 +59,7 @@ export const WATER_CFG = {
   idleAfter: 20,
 } as const;
 
-export const GRAD_CFG = { dprCap: 1, speed: 0.325, scale: 0.55, warp: 0.55, coral: 0.12, grain: 0.025, shoreAmp: 30, shoreTilt: 2 } as const;
+export const GRAD_CFG = { dprCap: 1, speed: 0.325, scale: 0.55, warp: 0.55, coral: 0.12, grain: 0.025 } as const;
 
 /** Menu reveal circle: feather and rim ripple (reference initMenu). */
 export const MENU_CFG = { soft: 90, amp: 26, open: 1.05, close: 0.8, closeDelay: 0.08 } as const;

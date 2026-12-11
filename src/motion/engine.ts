@@ -14,12 +14,12 @@ export const EZ = {
   soft: (t: number) => 1 - Math.pow(1 - t, 3),
   exit: (t: number) => t * t * t,
 } as const;
-export type Ease = (t: number) => number;
+type Ease = (t: number) => number;
 
 export const c01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
 type Tween = { t: number; dur: number; ease: Ease; fn?: (v: number) => void; done?: () => void };
-export type FrameFn = (dt: number, now: number) => void;
+type FrameFn = (dt: number, now: number) => void;
 
 /** Callback order inside a frame, as in the reference loop (lenis, tweens, then these). */
 export const ORDER = {
@@ -37,7 +37,7 @@ export const ORDER = {
 /** The opening reveal's circle as a WebGL field draws its rim (reference f.rev): centre, radius, feather, wobble. */
 export type RevealRim = { x: number; y: number; r: number; f: number; w: number; paper: [number, number, number] | null };
 /** What the opening reveal needs from the hero's water field (step 5 registers it). */
-export interface RevealTarget {
+interface RevealTarget {
   rev: RevealRim | null;
   dirty: boolean;
   drop(x: number, y: number, radius: number, strength: number): void;

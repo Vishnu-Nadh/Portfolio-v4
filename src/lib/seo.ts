@@ -2,7 +2,7 @@ import { person, site, social } from "@/content/site";
 
 /** JSON-LD for the page (guide: Person and WebSite), built from content/site.ts. */
 export function structuredData() {
-  const url = site.url ?? undefined;
+  const url = `${site.url}/`;
   const [locality, country] = person.location.split(",").map((s) => s.trim());
   const sameAs = [social.linkedin.href, social.instagram.href];
   return [
@@ -14,7 +14,7 @@ export function structuredData() {
       email: `mailto:${person.email}`,
       address: { "@type": "PostalAddress", addressLocality: locality, addressCountry: country },
       sameAs,
-      ...(url ? { url } : {}),
+      url,
     },
     {
       "@context": "https://schema.org",
@@ -22,7 +22,7 @@ export function structuredData() {
       name: person.name,
       description: site.description,
       inLanguage: "en",
-      ...(url ? { url } : {}),
+      url,
     },
   ];
 }

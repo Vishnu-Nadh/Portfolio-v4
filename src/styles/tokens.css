@@ -57,7 +57,11 @@
   --t-name: clamp(84px, min(14.4vw, 28vh), 284px);
 
   /* space */
-  --pad: clamp(20px, 4vw, 56px);
+  /* Owner's change (2026-12-11): the design is laid out up to 1600px wide. Past that the side padding grows so the
+     inner content stays 1600px wide and centred; backgrounds, WebGL and gradients still run full-bleed.
+     Kept in step with CONTENT_MAX in src/config.ts (the Experience band). */
+  --content-max: 1600px;
+  --pad: max(clamp(20px, 4vw, 56px), calc((100vw - var(--content-max)) / 2 + 56px));
   --gutter: clamp(24px, 4vw, 64px);
   --sec-y: clamp(112px, 20vh, 224px);
   --sec-gap: clamp(72px, 12vh, 144px);

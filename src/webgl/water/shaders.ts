@@ -1,7 +1,7 @@
 // GENERATED VERBATIM from reference/Hero-v2.dc.html lines 546-705 (only `export` added). Do not edit or retune.
 
 export const W_VS = 'attribute vec2 p; varying vec2 vUv; void main(){ vUv = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }';
-export const W_PREC = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n';
+const W_PREC = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n';
 
 // Heightfield update: R = height, G = velocity. A sponge at the borders soaks up waves instead of bouncing them.
 export const W_SIM_UPD = W_PREC + `varying vec2 vUv; uniform sampler2D uS; uniform vec2 uT; uniform float uSpeed, uDamp, uDecay, uSponge, uSpongeMin;

@@ -61,6 +61,12 @@
 .vn-act .vn-cta { gap: 22px; padding: 0 0 0 22px; }
 .vn-social { display: flex; align-items: center; gap: 2px; }
 .vn-social a { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; }
+/* Owner's change (2026-12-11), on top of the reference: on phones the row reads Instagram, LinkedIn, then Email me.
+   The first icon's 44px tap box is pulled left so the icon itself lines up with the statement's left edge. */
+@media (max-width: 759px) {
+  .vn-act { flex-direction: row-reverse; justify-content: flex-end; }
+  .vn-social { flex-direction: row-reverse; margin-left: -12px; }
+}
 
 /* Opening reveal (reference lines 118-123): #top's layers show only inside a circle that motion/opening.ts grows from
    the centre. Background layers (blooms, WebGL wash) take the wider --vr2; the water canvas is never masked. With JS

@@ -17,7 +17,7 @@ export default function GradientCanvas({ kind }: { kind: "about" | "band" }) {
     if (!host) return;
     const cv = makeCanvas({ "data-grad": kind === "band" ? "band" : "" }, kind === "about" ? "ab-grad" : undefined);
     host.prepend(cv);
-    const f = new GradientField(cv, false);
+    const f = new GradientField(cv);
     const hub = gradHub(m);
     let added = false,
       dead = false;
