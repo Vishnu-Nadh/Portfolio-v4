@@ -1,4 +1,4 @@
-// Layout fits measured in the browser (reference fitName, fitMail, fitImpact). Each restores the authored size first
+// Layout fits measured in the browser (reference fitName, fitMail). Each restores the authored size first
 // (the CSS value: the inline style is cleared), measures, then writes an inline size.
 
 type Fitted = HTMLElement & { _fs?: string; _b?: string };
@@ -83,37 +83,4 @@ export function fitMail(el: Fitted | null) {
     w = el.getBoundingClientRect().width,
     col = el.parentElement.getBoundingClientRect().width;
   if (w > 0 && col > 0) el.style.fontSize = Math.min(64, (fs0 * (col - 8)) / w).toFixed(1) + "px";
-}
-
-/** Impact: the lead figure fills its column (capped by the screen height); the others are half its size, +8px. */
-export function fitImpact() {
-  const lead = document.querySelector<HTMLElement>(".im-lead"),
-    subs = Array.from(document.querySelectorAll<HTMLElement>(".im-sub"));
-  if (!lead) return;
-  const fit = (row: HTMLElement, maxFs: number) => {
-    const lock = row.querySelector<HTMLElement>(".im-lock")!,
-      col = row.getBoundingClientRect().width;
-    // measured as the reference measures it: without the counter's held width (motion/sections.ts impactCounters
-    // holds it from the start, to avoid a layout shift; the reference only held it once counting began)
-    const cnt = lock.querySelector<HTMLElement>("[data-count]"),
-      held = cnt ? cnt.style.minWidth : "";
-    if (cnt) cnt.style.minWidth = "";
-    row.style.setProperty("--fs", "100px");
-    lock.style.width = "max-content";
-    const w = lock.getBoundingClientRect().width;
-    lock.style.width = "";
-    if (cnt) cnt.style.minWidth = held;
-    const fs = Math.max(64, Math.min(maxFs, (100 * col) / Math.max(1, w)));
-    row.style.setProperty("--fs", fs.toFixed(1) + "px");
-    return fs;
-  };
-  const lf = fit(lead, Math.min(360, window.innerHeight * 0.42));
-  const narrow = window.innerWidth < 760;
-  subs.forEach((r) => {
-    const f = fit(r, narrow ? lf : lf * 0.5);
-    if (!narrow) r.style.setProperty("--fs", (f + 8).toFixed(1) + "px");
-    else r.style.setProperty("--fs", (f - 8).toFixed(1) + "px"); // owner's change (2026-12-11): phones, 8px under the fit
-  });
-  // owner's change (2026-12-11): on phones every figure is 8px under its fit (set after the subs, which follow the lead's fit)
-  if (narrow) lead.style.setProperty("--fs", (lf - 8).toFixed(1) + "px");
 }

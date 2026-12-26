@@ -4,7 +4,7 @@ import { ArrowIcon } from "@/components/ui/icons";
 import Clock from "@/components/chrome/Clock";
 import ContactCopy from "./ContactCopy";
 
-/** Contact: "Say hello", the address, actions, and the water band with the footer on it. */
+/** Contact: "Say hello", the address, actions, and the tide (it drains to the foot as you arrive) with the footer on it. */
 export default function Contact() {
   const [user, domain] = person.email.split("@");
   return (
@@ -27,7 +27,7 @@ export default function Contact() {
               <button type="button" className="vn-cta" data-ct-copy="" data-ripple="">
                 <span data-ct-copy-label="">{contact.copyLabel}</span>
               </button>
-              {[social.linkedin, social.instagram].map((l) => (
+              {[social.linkedin, social.github, social.instagram].map((l) => (
                 <a key={l.href} className="ct-lk" data-ripple="" href={l.href} target="_blank" rel="noopener">
                   {l.label}
                   <ArrowIcon />
@@ -48,6 +48,9 @@ export default function Contact() {
           <a className="ct-fl" href={social.linkedin.href} target="_blank" rel="noopener">
             {social.linkedin.label}
           </a>
+          <a className="ct-fl" href={social.github.href} target="_blank" rel="noopener">
+            {social.github.label}
+          </a>
           <a className="ct-fl" href={`mailto:${person.email}`}>
             {contact.emailLabel}
           </a>
@@ -56,14 +59,6 @@ export default function Contact() {
           </a>
         </nav>
       </footer>
-      {/* torn shoreline for the band's static (no-WebGL) fill */}
-      <svg className="ct-svg" width="0" height="0" aria-hidden="true" focusable="false">
-        <filter id="ct-shore" x="-5%" y="-20%" width="110%" height="140%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.006 0.03" numOctaves="3" seed="7" />
-          <feDisplacementMap in="SourceGraphic" scale="46" xChannelSelector="R" yChannelSelector="G" />
-          <feGaussianBlur stdDeviation="1.4" />
-        </filter>
-      </svg>
       <ContactCopy />
     </section>
   );

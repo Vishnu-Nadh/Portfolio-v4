@@ -1,5 +1,6 @@
 // Tuning in one place (docs/design-guide.md: "config.ts mirroring the canvas's WATER_CFG"). Values are copied verbatim
-// from reference/Hero-v2.dc.html; do not retune here without the owner.
+// from reference/Motion-v3.dc.html (the motion draft, which keeps the canvas's values and adds its own); do not retune
+// here without the owner.
 
 /** The widest layout (px); past it the content is centred (styles/tokens.css --content-max). Owner's change, 2026-12-11. */
 export const CONTENT_MAX = 1600;
@@ -7,8 +8,18 @@ export const CONTENT_MAX = 1600;
 /** Mouse-only behaviour is gated by this media query, never by width. */
 export const FINE_POINTER = "(hover: hover) and (pointer: fine)";
 
-/** What I do cell colours, in fill order (the "Impact section colour fields" sheet, forest in place of the coral). */
-export const CELLS = ["wd-c1", "wd-c2", "wd-c3", "wd-c1"] as const;
+/**
+ * The scroll stages (Motion draft). "Live": the hero's full stop opens and Impact holds; "pinned": What I do and
+ * Experience hold too. The same two queries set the stage heights in sections.css, so the page has its full length
+ * before any script runs (a link to #work or a reload halfway lands in the right place).
+ */
+export const STAGE_LIVE = "(prefers-reduced-motion: no-preference) and (min-height: 520px)";
+export const STAGE_PINNED = "(prefers-reduced-motion: no-preference) and (min-width: 1024px) and (min-height: 600px)";
+/** Stage lengths in screens (draft stageCfg): the hero's opening; What I do's first settle, rest, then open + set per sheet. */
+export const STAGE = { H: 1.25, C: 0.85, rest: 0.36, open: 0.85, set: 0.7 } as const;
+/** Experience's held route (draft XW): its length and where each company button lands, in screens (newest first). */
+export const WAY = { len: 4.9, stop: [3.8, 1.92, 0.98] } as const;
+
 
 /**
  * The canvas's tunable props (data-props) at their defaults. The canvas code reads `props.x ?? CFG.y`, and every prop
@@ -53,13 +64,13 @@ export const WATER_CFG = {
   },
   settle: 8, // seconds after the last drop: the sim is cleared and stops stepping
   text: { refract: 36, dispersion: 5 },
-  works: { refract: 30, shade: 1.1 },
+  works: { refract: 46, shade: 1.6 },
   click: { radius: 46, strength: 0.8 },
   reveal: { hold: 0.35, travel: 1.9, soft: 90, wobble: 9, dropRadius: 40, dropStrength: 0.8, entryAt: 0.12 },
   idleAfter: 20,
 } as const;
 
-export const GRAD_CFG = { dprCap: 1, speed: 0.325, scale: 0.55, warp: 0.55, coral: 0.12, grain: 0.025 } as const;
+export const GRAD_CFG = { dprCap: 1, speed: 0.325, scale: 0.55, warp: 0.55, coral: 0.12, grain: 0.025, shoreAmp: 30, shoreTilt: 2 } as const;
 
 /** Menu reveal circle: feather and rim ripple (reference initMenu). */
 export const MENU_CFG = { soft: 90, amp: 26, open: 1.05, close: 0.8, closeDelay: 0.08 } as const;

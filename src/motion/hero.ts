@@ -1,9 +1,10 @@
 import { c01, EZ, ORDER, type MotionEngine } from "./engine";
-import { fitImpact, fitMail, fitName } from "./fit";
+import { fitMail, fitName } from "./fit";
 
 // Hero entry and the name (reference entry, buildTL, applyTL, measure, updName). One drop of ink falls on the
 // water under the name; the wash blooms out from it, the name surfaces line by line (letters rise 40% of their size,
-// lines 0.12s apart), then the header and the action follow. After the entry the letters never move again in the DOM.
+// lines 0.12s apart), then the header and the action follow, and the coral full stop lands after "Nadh" (pop). After
+// the entry the letters move only with the scroll, as the full stop opens (motion/stage.ts writes sx, sy).
 
 type Line = { c: HTMLElement[]; r?: number[]; at: number; amt: number };
 
@@ -12,6 +13,8 @@ export class HeroMotion {
   intro = 0;
   tlDone = false;
   tlDoneAt = 0;
+  /** The full stop landing after "Nadh", 0 → 1 (read by motion/stage.ts); already landed under reduced motion. */
+  pop: number;
   private started = false;
   private vis = true;
   private io: IntersectionObserver | null = null;
@@ -27,7 +30,8 @@ export class HeroMotion {
   };
   private hey: HTMLElement[];
   private tag: HTMLElement[];
-  private nm: { chars: HTMLElement[]; lines: HTMLElement[][]; fs: number[]; rise: number[]; ty: number[] };
+  /** The name's letters, by line, with their font sizes, entry rise and scroll offsets (sx, sy: motion/stage.ts). */
+  readonly nm: { chars: HTMLElement[]; lines: HTMLElement[][]; fs: number[]; rise: number[]; ty: string[]; sx: number[]; sy: number[] };
 
   constructor(
     private m: MotionEngine,
@@ -48,11 +52,14 @@ export class HeroMotion {
     this.tag = qa('[data-l="t"]');
     const v = qa('[data-l="1"]'),
       n = qa('[data-l="2"]');
-    this.nm = { chars: v.concat(n), lines: [v, n], fs: [], rise: [], ty: [] };
+    this.nm = { chars: v.concat(n), lines: [v, n], fs: [], rise: [], ty: [], sx: [], sy: [] };
     this.nm.chars.forEach((_c, i) => {
       this.nm.rise[i] = 0;
-      this.nm.ty[i] = 0;
+      this.nm.ty[i] = "";
+      this.nm.sx[i] = 0;
+      this.nm.sy[i] = 0;
     });
+    this.pop = m.reduce ? 1 : 0;
   }
 
   /** Set the entry's starting state (hidden letters, header up, block and action wiped). */
@@ -75,23 +82,34 @@ export class HeroMotion {
       this.io.observe(R.root);
     }
     return this.m.add(() => {
-      if (!this.vis || document.hidden) return;
+      if (!this.vis || document.hidden || this.m.stage.hero.gone) return;
       this.updName();
     }, ORDER.hero);
   }
 
   dispose() {
     this.io?.disconnect();
+    this.nm.chars.forEach((c) => (c.style.transform = ""));
   }
 
-  /** Fits (name, address, Impact) and the phone name block; also the letters' starting rise. */
+  /** Fits (name, address) and the phone name block; also the letters' starting rise. */
   measure() {
     const R = this.R,
       nm = this.nm,
       h = R.h1;
+    // measured at rest, wherever the scroll has carried the letters, the role line and the statement
+    if (this.m.stage.hero.p > 0) {
+      nm.chars.forEach((c, i) => {
+        c.style.transform = "";
+        nm.ty[i] = "";
+      });
+      const role = h && h.querySelector<HTMLElement>(".vn-role");
+      [role, R.desc].forEach((e) => {
+        if (e) e.style.transform = "";
+      });
+    }
     fitName(R.root, h, R.desc);
     fitMail(R.mail);
-    fitImpact();
     if (!h) return;
     // phones: "Nadh" starts under the "i"; a coral block (the site's square motif, grown up) fills the room under the "V"
     const blk = R.nblk,
@@ -162,6 +180,9 @@ export class HeroMotion {
         },
       );
     }
+    m.tw(0.7, 1.15, EZ.out, (v) => {
+      this.pop = v;
+    });
     const hd = R.header;
     if (hd)
       m.tw(
@@ -243,14 +264,16 @@ export class HeroMotion {
     });
   }
 
-  // name letters: only the reveal's rise (after it, any movement is the GL water's)
+  // name letters: the reveal's rise, plus the scroll's parting as the full stop opens
   private updName() {
     const nm = this.nm;
     for (let i = 0; i < nm.chars.length; i++) {
-      const ty = nm.rise[i] || 0;
-      if (Math.abs(ty - nm.ty[i]) > 0.04) {
-        nm.ty[i] = ty;
-        nm.chars[i].style.transform = Math.abs(ty) < 0.04 ? "" : "translate3d(0," + ty.toFixed(2) + "px,0)";
+      const x = nm.sx[i] || 0,
+        y = (nm.rise[i] || 0) + (nm.sy[i] || 0),
+        t = Math.abs(x) < 0.04 && Math.abs(y) < 0.04 ? "" : "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0)";
+      if (t !== nm.ty[i]) {
+        nm.ty[i] = t;
+        nm.chars[i].style.transform = t;
       }
     }
   }

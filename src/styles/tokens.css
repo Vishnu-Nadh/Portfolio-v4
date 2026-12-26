@@ -4,14 +4,12 @@
   /* colour */
   --paper: #FEFEFB;
   --paper-2: #FBFAF3;
-  --white: #FFFFFF;
   --ink: #111412;
   --ink-2: #3A403C;
   --teal: #0F6F74;
   --deep: #0A4A50;
   --forest: #142E2A;
   --teal-2: #2E8A87;
-  --stone: #E6E3D6;
   --pale: #D5E8E6;
   --water-3: #CFE3E0;
   --coral: #E08A73;
@@ -23,14 +21,27 @@
   --blush: #E8C6BC;
 
   /* translucent tones used by the canvas */
-  --ink-a06: rgba(17, 20, 18, .06);      /* picture box while loading */
   --ink-a26: rgba(17, 20, 18, .26);      /* badge outline */
-  --ink-a30: rgba(17, 20, 18, .3);       /* badge outline on stone */
-  --paper-2-a40: rgba(251, 250, 243, .4); /* badge outline on dark cells */
   --teal-a0: rgba(15, 111, 116, 0);      /* bloom falloff */
   --scrim: rgba(17, 20, 18, .28);        /* page under the menu */
   --bar-light: rgba(254, 254, 251, .9);  /* frosted header bar on paper */
-  --bar-dark: rgba(10, 46, 48, .55);     /* frosted header bar on About / Contact's water */
+  --bar-dark: rgba(10, 46, 48, .55);     /* frosted header bar on Contact's water (and dark stages) */
+
+  /* Motion draft (reference/Motion-v3.dc.html): What I do's four sheets, each a soft gradient a → base → b */
+  --sh1-a: #E9F0EF; --sh1: #DBE7E8; --sh1-b: #C3D6D9;   /* Architecture: mist */
+  --sh2-a: #12666E; --sh2: #0B5059; --sh2-b: #073E47;   /* Performance: deep teal */
+  --sh3-a: #F9EBE1; --sh3: #F2DACB; --sh3-b: #E6BFAB;   /* UI/UX: peach */
+  --sh4-a: #185670; --sh4: #103E52; --sh4-b: #0A2C3D;   /* Intelligence: night blue */
+  --sh3-sub: #8A3B29;                                     /* coral-dark on peach */
+  --ink-a08: rgba(17, 20, 18, .08);        /* picture box while loading */
+  --ink-a28: rgba(17, 20, 18, .28);        /* badge outline on a light sheet */
+  --paper-2-a42: rgba(251, 250, 243, .42); /* badge outline on a dark sheet */
+  --pale-a34: rgba(213, 232, 230, .34);    /* badge outline on the night water */
+  --pale-a62: rgba(213, 232, 230, .62);    /* promotion not yet reached, on the night water */
+  --num-1: rgba(10, 74, 80, .1);           /* What I do: each discipline's number on a light sheet */
+  --num-dark: rgba(213, 232, 230, .11);    /* ... on a dark sheet */
+  --num-3: rgba(138, 59, 41, .11);         /* ... on the peach sheet */
+  --marker: #F6D6C8;                       /* About: the marker stroke under the statement's two ideas */
 
   /* WebGL palettes (read by the fields with getComputedStyle) */
   --grad-1: var(--forest);
@@ -47,7 +58,6 @@
   --font-sans: var(--font-neue), "Neue Montreal", Arial, sans-serif;
   --font-accent: var(--font-rox), "Roxborough CF", Georgia, serif;
   --t-display: clamp(40px, calc(1rem + 6vw - 8px), 104px);
-  --t-head: clamp(30px, calc(1rem + 2.4vw), 52px);
   --t-lead: clamp(20px, calc(1.1rem + .55vw), 26px);
   --t-sub: calc(var(--t-lead) - 4px);
   --t-copy: calc(var(--t-lead) - 8px);
@@ -61,7 +71,8 @@
      inner content stays 1600px wide and centred; backgrounds, WebGL and gradients still run full-bleed.
      Kept in step with CONTENT_MAX in src/config.ts (the Experience band). */
   --content-max: 1600px;
-  --pad: max(clamp(20px, 4vw, 56px), calc((100vw - var(--content-max)) / 2 + 56px));
+  --page-pad: clamp(20px, 4vw, 56px);   /* the plain side margin, without the growth past --content-max */
+  --pad: max(var(--page-pad), calc((100vw - var(--content-max)) / 2 + 56px));
   --gutter: clamp(24px, 4vw, 64px);
   --sec-y: clamp(112px, 20vh, 224px);
   --sec-gap: clamp(72px, 12vh, 144px);

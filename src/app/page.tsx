@@ -10,7 +10,10 @@ import PageMotion from "@/motion/PageMotionIsland";
 import GLIslands from "@/webgl/GLIslands";
 import { jsonLd, structuredData } from "@/lib/seo";
 
-/** Section order. Hero + What I do share one stack; Experience is held under About in the second. */
+/**
+ * Section order. Hero + What I do share one stack: the coral full stop that runs through What I do waits before it, and
+ * .hw gives the hero its scroll length. Experience is held under About in the second.
+ */
 export default function Home() {
   return (
     <>
@@ -19,7 +22,10 @@ export default function Home() {
       <Menu />
       <main>
         <div className="vn-stack">
-          <Hero />
+          <i className="wd-stop" data-wd-stop="" aria-hidden="true" />
+          <div className="hw" data-hw="">
+            <Hero />
+          </div>
           <WhatIDo />
         </div>
         <Impact />

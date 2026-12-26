@@ -1,65 +1,180 @@
 /* What I do, Impact, Experience, About, Contact. Reference <helmet> 45–113, 168–227 and the sections' inline styles. */
 
-/* ---------- What I do ---------- */
-.wd { position: relative; z-index: 1; background: var(--paper-2); }
-.wd-head { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; padding: clamp(56px, 11vh, 120px) var(--pad) 0; }
-/* one column on phones (picture, then its text cell); from tablet up a z-pattern grid of equal rows */
-.wd-track { display: grid; grid-template-columns: minmax(0, 1fr); padding: clamp(48px, 7vh, 80px) 0; }   /* owner's change (2026-12-11): bottom matches top (was --sec-y) */
-.wd-panel { display: flex; flex-direction: column; }
-/* owner's change (2026-12-11): past the widest layout the grid stays --content-max wide and centred (edge to edge up to it) */
-.wd-track { max-width: var(--content-max); margin-inline: auto; }
-.wd-media { position: relative; aspect-ratio: 1 / 1; overflow: hidden; background: var(--ink-a06); }
-.wd-media img { width: 100%; height: 100%; display: block; object-fit: cover; }
-.wd-text { position: relative; overflow: hidden; padding: clamp(28px, 8vw, 44px) clamp(24px, 6vw, 36px) clamp(32px, 9vw, 48px); }
-@media (min-width: 760px) {
-  .wd-track { grid-auto-rows: 1fr; padding-block: clamp(48px, 8vh, 96px); }
-  .wd-panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .wd-panel:nth-child(even) .wd-media { order: 2; }
-  .wd-media { aspect-ratio: auto; align-self: stretch; }   /* rows are as tall as the tallest text cell; the picture fills its cell */
-  .wd-media img { position: absolute; inset: 0; }
-  .wd-text { display: flex; flex-direction: column; justify-content: center; padding: clamp(32px, 5.5vw, 104px); }
-  .wd-text > *:not(.wd-fill) { max-width: 32em; }
+/* ---------- Stage heights ----------
+   The scroll stages' lengths in screens, set here so the page has its full length before any script runs (anchors and
+   a reload halfway land in the right place). motion/stage.ts reads the same two queries (config.ts STAGE_LIVE,
+   STAGE_PINNED). "Live": the hero holds while its full stop opens (1 + 1.25 screens) and Impact while its squares
+   regroup (1 + 3.1, motion/impact.ts); otherwise both scroll plainly. "Pinned": What I do is one held stage of
+   1 + 6.94 screens, laid over the hero's last screen, and Experience one of 1 + 4.9 (motion/way.ts). */
+@media (prefers-reduced-motion: no-preference) and (min-height: 520px) {
+  .vn-js .hw { height: 225vh; height: 225svh; }
+  .vn-js .hero { position: sticky; top: 0; }
+  .vn-js .im { height: 410vh; height: 410svh; }
 }
-/* The <img> stays visible under the water canvas (owner fix, 2026-12-11; the reference hid it once drawn). The canvas
-   covers it with the same picture, but its cell edges fall on fractional pixels the page snaps and the shader does
-   not: a hidden <img> left a 1px line of section colour at a picture's top or bottom on high-DPI screens. */
-.wd-title { margin: 0; font-weight: 400; font-size: var(--t-head); line-height: 1; letter-spacing: -0.035em; color: var(--ink); }
-.wd-sub { margin: clamp(14px, 2vh, 22px) 0 0; font-size: var(--t-sub); line-height: 1.25; letter-spacing: -0.015em; color: var(--coral-dk); }
-.wd-desc { margin: clamp(24px, 4vh, 40px) 0 0; max-width: 32em; font-size: var(--t-desc); line-height: 1.6; font-weight: 400; color: var(--ink-2); }
+@media (prefers-reduced-motion: no-preference) and (min-width: 1024px) and (min-height: 600px) {
+  .vn-js .wd { height: 794vh; height: 794svh; margin-top: -100vh; margin-top: -100svh; }
+  .vn-js .xp { height: 590vh; height: 590svh; }
+}
 
-/* text cells: each waits in off-white with its usual dark ink; its own colour field (forest, teal, stone, forest)
-   then rises through it from the foot with a wavy edge, flipping the ink where it passes, and stays */
-.wd .wd-text.wd-pre { background: var(--paper-2); }
-.wd .wd-text.wd-c1, .wd-fill.wd-c1 { background: var(--forest); }
-.wd .wd-text.wd-c2, .wd-fill.wd-c2 { background: var(--teal); }
-.wd .wd-text.wd-c3, .wd-fill.wd-c3 { background: var(--stone); }
-.wd-c1 h3, .wd-c1 p, .wd-c1 li { color: var(--paper-2) !important; }
-.wd-c1 h3 + p { color: var(--coral-lt) !important; }
-.wd-c1 li { border-color: var(--paper-2-a40) !important; }
-.wd-c2 h3, .wd-c2 p, .wd-c2 li { color: var(--paper-2) !important; }
-.wd-c2 h3 + p { color: var(--pale) !important; }   /* light coral was 3.0:1 on teal; the pale green reads 4.7:1 */
-.wd-c2 li { border-color: var(--paper-2-a40) !important; }
-.wd-c3 h3 { color: var(--ink) !important; }
-.wd-c3 h3 + p { color: var(--coral-dk-2) !important; }   /* coral-dark nudged so it reads 4.9:1 on stone */
-.wd-c3 li { border-color: var(--ink-a30) !important; }
-.wd-fill { position: absolute; inset: 0; z-index: 2; pointer-events: none; box-sizing: border-box; will-change: clip-path; }
-/* pictures in the water: a fixed, screen-sized canvas above the grid, drawing only the pictures */
+/* ---------- What I do ----------
+   Four sheets, each its own composition (reference/Motion-v3.dc.html). Below is the plain page, which phones, tablets,
+   short windows and reduced motion keep; .is-pinned (motion layer, from 1024px) turns the sheets into one held stage. */
+.wd { position: relative; z-index: 1; --wf: min(10.6vw, 19vh); }
+.wd-pin { position: relative; }
+.sh {
+  position: relative; overflow: hidden; --ang: 90deg;
+  background: var(--sh1) linear-gradient(var(--ang), var(--sh1-a) 0%, var(--sh1) 45%, var(--sh1-b) 100%);
+  color: var(--ink); --sub: var(--coral-dk-2); --soft: var(--ink-2); --line: var(--ink-a28); --dot: var(--coral);
+}
+.sh-2 { background: var(--sh2) linear-gradient(var(--ang), var(--sh2-a) 0%, var(--sh2) 48%, var(--sh2-b) 100%); color: var(--paper-2); --sub: var(--pale); --soft: var(--paper-2); --line: var(--paper-2-a42); --dot: var(--coral-lt); }
+.sh-3 { background: var(--sh3) linear-gradient(var(--ang), var(--sh3-a) 0%, var(--sh3) 48%, var(--sh3-b) 100%); --sub: var(--sh3-sub); }
+.sh-4 { background: var(--sh4) linear-gradient(var(--ang), var(--sh4-a) 0%, var(--sh4) 50%, var(--sh4-b) 100%); color: var(--paper-2); --sub: var(--coral-lt); --soft: var(--paper-2); --line: var(--paper-2-a42); --dot: var(--coral-lt); }
+.wd-media { position: relative; overflow: hidden; background: var(--ink-a08); }
+/* The <img> stays visible under the water canvas (owner fix, 2026-12-11; the reference hid it once drawn). The canvas
+   covers it with the same picture, but its edges fall on fractional pixels the page snaps and the shader does not: a
+   hidden <img> left a 1px line of section colour at a picture's top or bottom on high-DPI screens. */
+.wd-media img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
+.sh-word { margin: 0; font-weight: 400; line-height: .95; letter-spacing: -0.055em; white-space: nowrap; color: inherit; }
+.sh-w { display: inline-block; will-change: transform; }
+.sh-over { display: none; }
+/* the coral full stop: one fixed square on the stage (motion layer); a plain one after each word everywhere else */
+.wd-stop { position: fixed; left: 0; top: 0; width: 100px; height: 100px; background: var(--coral); transform-origin: 0 0; z-index: 8; pointer-events: none; visibility: hidden; will-change: transform, opacity; transition: background-color .3s ease; }
+.wd:not(.is-pinned) .sh-w::after { content: ""; display: inline-block; width: .155em; height: .155em; margin-left: .1em; background: var(--coral); }
+.sh-sub { margin: 0; font-size: var(--t-sub); line-height: 1.25; letter-spacing: -0.015em; color: var(--sub); }
+.sh-desc { margin: clamp(14px, 2.2vh, 24px) 0 0; max-width: 36em; font-size: var(--t-desc); line-height: 1.55; font-weight: 400; color: var(--soft); }
+/* three short proof points between the copy and the badges, each led by the coral square */
+.wd-proof { list-style: none; margin: clamp(20px, 3vh, 28px) 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; max-width: 32em; }
+.wd-proof li { position: relative; padding-left: 18px; font-size: var(--t-desc); line-height: 1.45; font-weight: 500; letter-spacing: -0.005em; color: var(--ink); }
+.wd-proof li::before { content: ""; position: absolute; left: 0; top: calc(.725em - 3px); width: 6px; height: 6px; background: var(--coral); }
+.sh .wd-proof { max-width: 36em; gap: 6px; margin-top: clamp(14px, 2.4vh, 26px); }
+.sh .wd-proof li { color: inherit; }
+.sh .wd-proof li::before { background: var(--dot); }
+.sh .wd-proof + .wd-tools { margin-top: clamp(16px, 2.6vh, 28px); }
+.sh .sh-b > .wd-tools:first-child { margin-top: clamp(16px, 2.6vh, 28px); }
+.sh .wd-tools { gap: 6px; max-width: 38em; }
+.sh .wd-tools li { color: var(--soft); border-color: var(--line); padding: 4px 10px; }
+
+/* plain page: phones, tablets, short windows, reduced motion, no JS */
+.wd:not(.is-pinned) .sh { padding: 0 var(--pad) clamp(64px, 10vh, 104px); --ang: 180deg; }
+.wd:not(.is-pinned) .sh-3 { --ang: 0deg; }
+.wd:not(.is-pinned) .sh-h2 { padding: clamp(80px, 13vh, 128px) 0 clamp(32px, 5vh, 56px); }
+.wd:not(.is-pinned) .wd-media { margin: 0 calc(-1 * var(--pad)); height: min(72svh, 116vw); }
+.wd.is-flow .sh-1 .wd-media { display: none; }   /* the opened full stop has just shown it */
+.wd.is-flow .sh-1 .sh-word { margin-top: 0; }
+.wd:not(.is-pinned) .sh-word { position: relative; margin-top: clamp(24px, 4vh, 40px); font-size: min(16vw, 150px); }
+.wd:not(.is-pinned) .sh-txt { position: relative; margin-top: clamp(18px, 3vh, 32px); }
+@media (min-width: 1024px) {
+  .wd:not(.is-pinned) .sh { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--gutter); }
+  .wd:not(.is-pinned) .sh-h2 { grid-column: 1 / -1; }
+  .wd:not(.is-pinned) .wd-media { grid-row: span 2; height: 640px; margin-right: 0; }
+  .wd:not(.is-pinned) .sh-word { align-self: end; font-size: 6.4vw; }
+}
+@media (max-width: 1023px) { .wd.is-flow .sh-2 .wd-media { height: min(82svh, 140vw); } }
+
+/* the stage: placed in screen widths, so past --content-max it keeps the plain margin (brief 2.2) */
+.wd.is-pinned { --pad: var(--page-pad); }
+
+/* each discipline's number: the Experience years' numeral, much fainter, behind everything */
+.sh { --num: var(--num-1); }
+.sh-2, .sh-4 { --num: var(--num-dark); }
+.sh-3 { --num: var(--num-3); }
+.sh-num { display: block; font-weight: 300; line-height: .8; letter-spacing: -.05em; font-variant-numeric: tabular-nums; color: var(--num); pointer-events: none; user-select: none; }
+
+/* phones and tablets: top right, behind the word */
+.wd:not(.is-pinned) .sh-num { height: .4em; margin: clamp(24px, 4vh, 40px) 0 0; font-size: clamp(130px, 38vw, 300px); text-align: right; }
+.wd:not(.is-pinned) .sh-num + .sh-word { margin-top: 0; }
+.wd.is-flow .sh-1 .sh-num { margin-top: 0; }
+
+/* desktop stage: in the open space away from the picture */
+.wd.is-pinned .sh-num { position: absolute; z-index: -1; font-size: min(25vw, 43vh); will-change: transform, opacity; }
+.wd.is-pinned .sh-1 .sh-num { left: calc(var(--pad) - 1vw); bottom: calc(62vh - var(--wf) * .82); }
+.wd.is-pinned .sh-2 .sh-num { right: var(--pad); top: 8.5vh; }
+.wd.is-pinned .sh-3 .sh-num { left: calc(var(--pad) - 1vw); top: 13vh; }
+.wd.is-pinned .sh-4 .sh-num { right: var(--pad); top: 11vh; }
+@media (max-height: 790px) { .wd.is-pinned .sh-num { font-size: min(25vw, 35vh); } }
+
+/* wide screens without the stage (reduced motion, short windows) */
+@media (min-width: 1024px) { .wd:not(.is-pinned) .sh-num { position: absolute; right: var(--pad); bottom: clamp(64px, 10vh, 104px); height: auto; margin: 0; font-size: 22vw; } }
+.wd.is-pinned .wd-pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.wd.is-pinned .sh { position: absolute; inset: 0; will-change: transform; }
+.wd.is-pinned .wd-media { position: absolute; }
+.wd.is-pinned .sh-word, .wd.is-pinned .sh-win { font-size: var(--wf); }
+.wd.is-pinned .sh-word { position: absolute; }
+.wd.is-pinned .sh-txt { position: absolute; width: 34vw; max-width: 620px; }
+.wd.is-pinned .sh-h2 { position: absolute; left: var(--pad); top: max(76px, 9.5vh); }
+/* Each picture belongs to an edge of the screen, and each to a different one; the word always crosses its corner.
+   1 the skyline hangs from the top right · 2 the launch is a full-height column · 3 the canvas fills the lower right ·
+   4 the robot stands on the floor at the lower left. */
+.wd.is-pinned .sh-1 { --ang: 0deg; }
+.wd.is-pinned .sh-1 .wd-media { left: 34vw; top: 0; width: 66vw; height: 47vh; }
+.wd.is-pinned .sh-1 .sh-word { left: calc(var(--pad) - .4vw); top: 38vh; }
+.wd.is-pinned .sh-2 { background: var(--sh2) linear-gradient(90deg, var(--sh2-b) 0%, var(--sh2) 26%, var(--sh2-a) 50%, var(--sh2) 74%, var(--sh2-b) 100%); }
+.wd.is-pinned .sh-2 .wd-media { left: 36vw; top: 0; width: 28vw; height: 100vh; }
+.wd.is-pinned .sh-2 .sh-word { left: calc(50vw - var(--wf) * 2.48); top: 74vh; }
+.wd.is-pinned .sh-1 .sh-txt, .wd.is-pinned .sh-2 .sh-txt { left: 0; top: 0; width: 100%; max-width: none; }
+.wd.is-pinned .sh-a, .wd.is-pinned .sh-b { position: absolute; width: 27vw; max-width: 460px; }
+.wd.is-pinned .sh-a { left: var(--pad); top: 22vh; }
+.wd.is-pinned .sh-b { left: 68vw; top: 40vh; }
+.wd.is-pinned .sh-b .wd-proof { margin-top: 0; }
+.wd.is-pinned .sh-1 .sh-txt { height: 100%; }
+.wd.is-pinned .sh-1 .sh-a { left: 56vw; top: 47vh; bottom: 0; width: 38vw; max-width: 620px; display: flex; flex-direction: column; justify-content: center; }
+/* the tools sit in the middle of the open space: under the word, between the left edge and the copy, down to the floor */
+.wd.is-pinned .sh-1 .sh-b { left: 0; top: calc(38vh + var(--wf) * .95); bottom: 0; width: 56vw; max-width: none; display: grid; place-content: center; }
+.wd.is-pinned .sh-1 .sh-b .wd-tools { margin: 0; width: min(38vw, 640px); max-width: none; gap: 10px; justify-content: center; }
+.wd.is-pinned .sh-1 .sh-b .wd-tools li { font-size: clamp(14px, 1.15vw, 18px); padding: 6px 14px; }
+.wd.is-pinned .sh-3 .wd-media { left: 38vw; top: 23vh; width: 62vw; height: 77vh; }
+.wd.is-pinned .sh-3 .sh-word { left: calc(38vw - var(--wf) * 1.5); top: calc(23vh - var(--wf) * .57); }
+.wd.is-pinned .sh-3 .sh-txt { left: var(--pad); top: 45vh; width: 31vw; }
+.wd.is-pinned .sh-4 { background: var(--sh4) linear-gradient(90deg, var(--sh4-a) 0%, var(--sh4) 50%, var(--sh4-b) 100%); }
+.wd.is-pinned .sh-4 .wd-media { left: 0; top: 25vh; width: 48vw; height: 75vh; }
+.wd.is-pinned .sh-4 .sh-word { left: 32vw; top: 14vh; }
+.wd.is-pinned .sh-4 .sh-txt { left: 54vw; top: 43vh; width: 38vw; max-width: 620px; }
+.wd.is-pinned .sh-4 .sh-a, .wd.is-pinned .sh-4 .sh-b { position: static; width: auto; max-width: none; }
+.wd.is-pinned .sh-4 .sh-b .wd-proof { margin-top: clamp(14px, 2.4vh, 26px); }
+@media (max-height: 790px) {
+  .wd { --wf: min(9.4vw, 17vh); }
+  .wd.is-pinned .sh-desc, .wd.is-pinned .wd-proof li { font-size: 14px; line-height: 1.45; }
+  .wd.is-pinned .wd-tools li { font-size: 13px; padding: 3px 8px; }
+  .wd.is-pinned .sh-sub { font-size: 19px; }
+  .wd.is-pinned .sh-3 .sh-txt { top: 39vh; }
+  .wd.is-pinned .sh-4 .sh-txt { top: 39vh; }
+}
+/* the word again, in paper, seen only through the picture: it changes ink exactly at the picture's edge */
+.wd.is-pinned .sh-over { display: block; position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.sh-win { position: absolute; left: 0; top: 0; overflow: hidden; color: var(--paper-2); line-height: .95; letter-spacing: -0.055em; white-space: nowrap; font-weight: 400; visibility: hidden; }
+.sh-win .sh-w { position: absolute; left: 0; top: 0; }
+
+/* pictures in the water: a fixed, screen-sized canvas above the sheets, drawing only the pictures */
 .wd-water { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; display: none; }
 .wd-water.on { display: block; }
 
-/* ---------- Impact ---------- */
-.im { padding: var(--sec-y) var(--pad); background-color: var(--paper); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--gutter); row-gap: var(--sec-gap); align-items: stretch; }
-.im > h2 { grid-column: 1 / -1; }
-.im-subs { display: flex; flex-direction: column; justify-content: space-between; gap: clamp(64px, calc(9vh + 8px), 104px); }
-.im-row { --fs: 120px; }
-.im-lock { display: flex; align-items: stretch; gap: calc(var(--fs) * .06); }
-.im-side { display: flex; flex-direction: column; justify-content: space-between; padding: calc(var(--fs) * .02) 0 calc(var(--fs) * .015); }
-.im-plus { font-size: calc(var(--fs) * .42); line-height: .8; font-weight: 300; color: var(--coral-dk); }
-.im-label { max-width: 9.5em; margin: 0; font-size: var(--t-lead); line-height: 1.2; letter-spacing: -0.015em; font-weight: 400; color: var(--ink); }
-.im-fig { margin: 0; font-size: var(--fs); line-height: .78; letter-spacing: -.04em; font-weight: 300; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.im-fig span { display: inline-block; }
-.im-desc { margin: clamp(24px, 3.6vh, 36px) 0 0; max-width: 24em; font-size: var(--t-desc); line-height: 1.6; font-weight: 400; color: var(--ink-2); }
-@media (max-width: 759px) { .im { grid-template-columns: 1fr; } .im-subs { gap: 56px; } }
+/* ---------- Impact ----------
+   The plain page: four figures in a grid. .is-live (motion layer) holds the stage still: one canvas of 300 squares
+   regroups into each figure while the running number counts and the items take turns beside it. */
+.im { position: relative; display: block; background: var(--paper); }
+.im-pin { position: relative; padding: var(--sec-y) var(--pad); }
+.im-pin > canvas, .im-num { display: none; }
+.im-plus { font-size: .42em; line-height: 1; vertical-align: .92em; margin-left: .04em; color: var(--coral-dk); }
+.im-fig, .im-num { margin: 0; font-weight: 300; line-height: .8; letter-spacing: -.045em; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink); }
+.im-fig { font-size: clamp(88px, 15vw, 200px); }
+.im-items { display: grid; gap: clamp(56px, 9vh, 96px) var(--gutter); margin-top: var(--sec-gap); }
+@media (min-width: 760px) { .im-items { grid-template-columns: 1fr 1fr; } }
+.im-label { margin: clamp(20px, 3vh, 32px) 0 0; font-size: var(--t-lead); line-height: 1.2; letter-spacing: -0.015em; font-weight: 400; color: var(--ink); }
+.im-desc { margin: 12px 0 0; max-width: 28em; font-size: var(--t-desc); line-height: 1.6; font-weight: 400; color: var(--ink-2); }
+.im.is-live .im-pin { position: sticky; top: 0; height: 100svh; padding: 0; overflow: hidden; }
+.im.is-live .im-pin > canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+.im.is-live h2 { position: absolute; left: var(--pad); top: max(76px, 11vh); }
+.im.is-live .im-num { display: block; position: absolute; left: calc(var(--pad) - .5vw); bottom: 33vh; font-size: min(23vw, 42vh); }
+.im.is-live .im-fig { display: none; }
+.im.is-live .im-items { display: block; position: absolute; left: var(--pad); top: 71vh; width: min(38vw, 520px); margin: 0; }
+.im.is-live .im-item { position: absolute; left: 0; top: 0; width: 100%; visibility: hidden; opacity: 0; transition: opacity .2s ease, visibility 0s linear .2s; }
+.im.is-live .im-item.is-on { visibility: visible; opacity: 1; transition: opacity .15s ease; }
+.im.is-live .im-label { margin: 0; }
+@media (max-width: 1023px) {
+  .im.is-live h2 { top: 88px; }
+  .im.is-live .im-num { bottom: auto; top: 57svh; font-size: min(30vw, 22svh); }
+  .im.is-live .im-items { top: calc(57svh + min(30vw, 22svh) + 8px); width: calc(100% - 2 * var(--pad)); }
+}
 
 /* ---------- Experience ---------- */
 .xp { top: 0; z-index: 0; background: var(--paper); }
@@ -71,8 +186,8 @@
 /* Owner's change (2026-12-11): until the water band is drawn (and without WebGL), a plain stand-in holds its place:
    the band's palette (deep, teal, --water-3) at the bake's strength (.2), fading in from the left over 45% of the band
    and out over its bottom 12%, as the baked glass does. It sits under the canvas and fades once .has-band is set
-   (webgl/islands/ExperienceBand.tsx). Where the band is drawn: the whole section on phones and tablets; on desktop the
-   left band (40% of the layout, plus the side margin past --content-max), and only for fine pointers, as in hub.ts. */
+   (webgl/islands/ExperienceWater.tsx). Only for the reduced-motion list on phones and tablets: everywhere else the
+   section is night water (the held stage on desktop, the trail below 1024px). */
 .xp-stage::before {
   position: absolute; z-index: 0; pointer-events: none;
   background: linear-gradient(160deg, var(--water-band-1), var(--water-band-2) 50%, var(--water-band-3));
@@ -83,58 +198,141 @@
   mask-composite: intersect;
 }
 .xp-stage.has-band::before { opacity: 0; }
-@media (max-width: 1023px) { .xp-stage::before { content: ""; inset: 0; } }
-@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-  .xp.is-pinned .xp-stage::before { content: ""; top: 0; bottom: 0; left: 0; width: calc(min(100vw, var(--content-max)) * .4 + max(0px, (100vw - var(--content-max)) / 2)); }
-}
+@media (max-width: 1023px) and (prefers-reduced-motion: reduce) { .xp-stage::before { content: ""; inset: 0; } }
 @media (prefers-reduced-motion: reduce) { .xp-stage::before { transition: none; } }
 @media (min-width: 1024px) { .xp:not(.is-pinned) [data-water] { display: none; } }
 .xp-items { display: flex; flex-direction: column; gap: clamp(56px, 9vh, 104px); margin-top: clamp(48px, 8vh, 96px); }
 .xp-index { display: none; }
-/* desktop: the whole stage holds still; the roles share one place on the right and change as the page scrolls */
-.xp.is-pinned .xp-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gutter); align-items: center; padding-block: clamp(64px, 10vh, 112px); }
-.xp.is-pinned .xp-items { display: grid; margin: 0; }
-.xp.is-pinned .xp-item { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity .22s ease, visibility 0s linear .22s; pointer-events: none; }
-.xp.is-pinned .xp-item.is-on { opacity: 1; visibility: visible; transition: opacity .2s ease; pointer-events: auto; }
-.xp.is-pinned .xp-index { display: flex; flex-direction: column; gap: 10px; list-style: none; margin: clamp(56px, 10vh, 112px) 0 0; padding: 0; }
 .xp-go { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; padding: 10px 0 18px; color: var(--ink); opacity: .5; transition: opacity .3s ease; }
 .xp-go:hover { opacity: .75; }
 .xp-go.is-on { opacity: 1; }
 .xp-go:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 .xp-go-name { font-size: var(--t-lead); line-height: 1.25; letter-spacing: -0.015em; }
 .xp-go-years { font-size: 14px; font-weight: 400; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-.xp.is-pinned .xp-go { position: relative; --fill: 0; }
-.xp.is-pinned .xp-go::before, .xp.is-pinned .xp-go::after { content: ""; position: absolute; left: 0; bottom: 6px; height: 2px; width: min(100%, 220px); background: var(--ink); }
-.xp.is-pinned .xp-go::before { opacity: .12; }
-.xp.is-pinned .xp-go::after { transform-origin: 0 50%; transform: scaleX(var(--fill)); }
-.xp-title { margin: 0; font-weight: 400; font-size: var(--t-head); line-height: 1; letter-spacing: -0.035em; max-width: 12em; color: var(--ink); }
+.xp-title { margin: 0; font-weight: 400; font-size: clamp(34px, 4vw, 64px); line-height: 1; letter-spacing: -0.035em; max-width: 10em; color: var(--ink); }
 .xp-meta { margin: clamp(16px, 2.4vh, 24px) 0 0; font-size: var(--t-body); line-height: 1.4; letter-spacing: -0.015em; color: var(--coral-dk); }
 .xp-summary { margin: clamp(28px, 4.4vh, 44px) 0 0; max-width: 28em; font-size: var(--t-copy); line-height: 1.45; letter-spacing: -0.015em; font-weight: 400; color: var(--ink); }
+/* the promotion path inside the current role */
+.xp-path-h { margin: clamp(24px, 3.6vh, 36px) 0 0; font-size: var(--t-small); line-height: 1.4; font-weight: 500; color: var(--coral-dk); }
+.xp-path { list-style: none; margin: clamp(20px, 3vh, 28px) 0 0; padding: 0; max-width: 28em; display: flex; flex-direction: column; gap: 6px; }
+.xp-path li { display: flex; justify-content: space-between; gap: 16px; font-size: var(--t-small); line-height: 1.4; font-weight: 400; color: var(--ink-2); }
+.xp-path li span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.xp-path li:first-child { color: var(--ink); font-weight: 500; }
 @media (max-width: 1023px) {
   /* roles stacked, each a calm block with room to read */
   .xp-items { gap: clamp(72px, 10vh, 112px); }
   .xp-item { max-width: 40em; }
-  /* the ribbed-glass water band fills the whole section, held to the screen while the roles scroll */
+  /* the ribbed-glass water band (reduced motion) fills the whole section, held to the screen while the roles scroll */
   .xp:not(.is-pinned) .xp-stage > [data-water] { display: block; position: sticky; left: auto; right: auto; bottom: auto; top: 0; width: calc(100% + 2 * var(--pad)); height: 100vh; height: 100svh; margin: calc(-1 * var(--sec-y)) calc(-1 * var(--pad)) calc(var(--sec-y) - 100svh); }
 }
 @media (max-width: 759px) { .xp-items { margin-top: 48px; } }
 
-/* ---------- About ---------- */
-.ab { position: relative; z-index: 1; background: var(--teal); color: var(--paper-2); letter-spacing: 0.01em; padding: var(--sec-y) var(--pad); }
+/* the light's route (motion layer): hidden in the plain page */
+.xp-way { display: none; }
+.xw-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; }
+.xw-svg path { fill: none; stroke: var(--pale); stroke-width: 1.5; }
+.xw-b { opacity: .2; }
+.xp.has-light .xw-svg { display: none; }
+.xw-year { position: absolute; left: 0; top: 0; margin: 0; font-weight: 300; font-size: 30vw; line-height: .8; letter-spacing: -.05em; font-variant-numeric: tabular-nums; color: var(--pale); opacity: 0; transform-origin: 0 0; will-change: transform, opacity; }
+.xw-sq { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; background: var(--coral); will-change: transform; }
+.xw-n { position: absolute; left: 0; top: 0; font-style: normal; will-change: transform; }
+.xw-n::before { content: ""; position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; background: var(--pale); opacity: .35; transition: opacity .4s ease, background-color .4s ease, scale .6s cubic-bezier(.22, 1, .36, 1); }
+.xw-n.is-lit::before { opacity: 1; background: var(--coral-lt); scale: 1.25; }
+.xw-n span { position: absolute; left: 0; top: 18px; width: max-content; max-width: 14.5vw; font-size: 15px; line-height: 1.35; font-weight: 500; color: var(--paper-2); opacity: 0; translate: 0 10px; transition: opacity .5s ease, translate .7s cubic-bezier(.22, 1, .36, 1); }
+.xw-n span b { display: block; font-weight: 400; font-size: 14px; color: var(--pale); font-variant-numeric: tabular-nums; }
+.xw-n.is-lit span { opacity: 1; translate: 0 0; }
+.xp.is-far .xw-n span { opacity: 0; }
+
+/* desktop (.is-pinned, motion layer): a light crosses dark water, from the first role to now. The stage holds for 4.9
+   screens (the STAGE_PINNED query at the top); motion/way.ts places the heading, the roles, the companies and the route
+   in the camera's view, and the Experience water draws the night under them */
+.xp.is-pinned .xp-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; padding: 0; }
+.xp.is-pinned .xp-side, .xp.is-pinned .xp-items { position: absolute; inset: 0; display: block; margin: 0; pointer-events: none; }
+.xp.is-pinned .xp-items { z-index: 3; }
+.xp.is-pinned .xp-side { z-index: 4; }
+.xp.is-pinned h2 { position: absolute; left: 0; top: 0; transform-origin: 0 0; transition: color .4s ease; will-change: transform; }
+.xp.is-pinned.is-night h2 { color: var(--paper-2); }
+.xp.is-pinned .xp-item { position: absolute; left: 0; top: 0; width: min(36vw, 600px); transform-origin: 0 0; opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility 0s linear .35s; pointer-events: none; will-change: transform; }
+.xp.is-pinned .xp-item.is-on { opacity: 1; visibility: visible; transition: opacity .25s ease; pointer-events: auto; }
+.xp.is-pinned .xp-title { font-size: clamp(34px, min(4.3vw, 7.4vh), 72px); color: var(--paper-2); max-width: 9.5em; }
+.xp.is-pinned .xp-item p { color: var(--paper-2); }
+.xp.is-pinned .xp-item .xp-meta { color: var(--coral-lt); }
+.xp.is-pinned .xp-item .wd-tools li { color: var(--pale); border-color: var(--pale-a34); }
+.xp.is-pinned .xp-path, .xp.is-pinned .xp-path-h { display: none; }
+.xp.is-pinned .xp-way { display: block; position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+/* the companies: along the foot of the screen once the night is deep, then on the finished route */
+.xp.is-pinned .xp-index { display: block; position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; opacity: 0; visibility: hidden; transition: opacity .5s ease; }
+.xp.is-pinned.is-deep .xp-index { opacity: 1; visibility: visible; }
+.xp.is-pinned .xp-index li { position: absolute; left: 0; top: 0; will-change: transform; }
+.xp.is-pinned .xp-go { width: auto; padding: 8px 0; color: var(--paper-2); pointer-events: auto; opacity: .55; gap: 2px; }
+.xp.is-pinned .xp-go:hover { opacity: .85; }
+.xp.is-pinned .xp-go.is-on, .xp.is-far .xp-go { opacity: 1; }
+.xp.is-pinned .xp-go:focus-visible { outline-color: var(--coral-lt); }
+.xp.is-pinned .xp-go > span { white-space: nowrap; }
+.xp.is-pinned .xp-go-name { font-size: clamp(16px, 1.35vw, 20px); }
+.xp.is-pinned .xp-go-years { color: var(--pale); }
+/* short desktop windows: the roles tighten so the held one fits */
+@media (min-width: 1024px) and (max-height: 730px) {
+  .xp-item > p:not(:first-child), .xp-item > ul, .xp-item > ol { margin-top: 14px; }
+  .xp.is-pinned .xp-title { font-size: 36px; }
+}
+
+/* phones and tablets (.is-trail, motion layer): the same light on the same night water, told simply. The page scrolls
+   as usual; the path is one straight line down the left margin, from the first role to the latest; each year brightens
+   as the light gets to it */
+.xp.is-trail .xp-stage { --rail: 28px; padding-bottom: clamp(64px, 9vh, 96px); }
+/* the water rides with the page and overlaps the screen above and below, so path and text never drift apart */
+.xp.is-trail .xp-stage > [data-water] { position: absolute !important; height: calc(100vh + 240px) !important; height: calc(100lvh + 240px) !important; margin: 0 !important; left: 0 !important; width: 100% !important; will-change: transform; }
+.xp.is-trail .xp-stage > .xp-way { display: block; position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.xp.is-trail .xw-year, .xp.is-trail .xw-n:not(.xw-m) { display: none; }
+.xw-m { display: none; }
+.xp.is-trail .xw-m { display: block; }
+.xp.is-trail .xw-sq { left: -6px; top: -6px; width: 12px; height: 12px; }
+.xp.is-trail .xp-items { flex-direction: column-reverse; gap: clamp(56px, 7vh, 76px); margin-top: clamp(40px, 5vh, 56px); padding-left: var(--rail); }
+.xp.is-trail .xp-item::before { content: attr(data-yr); display: block; margin: 0 0 22px -.05em; font-weight: 300; font-size: clamp(84px, 25vw, 190px); line-height: .8; letter-spacing: -.05em; font-variant-numeric: tabular-nums; color: var(--pale); opacity: 0; transition: opacity .7s ease; }
+.xp.is-trail.is-night .xp-item::before { opacity: .2; }
+.xp.is-trail.is-night .xp-item.is-lit::before { opacity: .72; }
+.xp.is-trail .xp-meta, .xp.is-trail .xp-summary { margin-top: 14px; }
+.xp.is-trail h2, .xp.is-trail .xp-title, .xp.is-trail .xp-item p, .xp.is-trail .xp-path li { transition: color .4s ease; }
+.xp.is-trail.is-night h2, .xp.is-trail.is-night .xp-title, .xp.is-trail.is-night .xp-item p { color: var(--paper-2); }
+.xp.is-trail.is-night .xp-item .xp-meta, .xp.is-trail.is-night .xp-item .xp-path-h { color: var(--coral-lt); }
+.xp.is-trail .xp-path { flex-direction: column-reverse; gap: 10px; margin-top: 14px; }
+.xp.is-trail.is-night .xp-path li { color: var(--pale-a62); font-weight: 400; }
+.xp.is-trail.is-night .xp-path li.is-lit { color: var(--paper-2); }
+.xp.is-trail .wd-tools { display: block; margin-top: 18px; }
+.xp.is-trail .wd-tools li { display: inline-block; border: 0; padding: 0; font-size: 14px; line-height: 1.6; color: inherit; }
+.xp.is-trail .wd-tools li:not(:last-child)::after { content: ","; margin-right: .35em; }
+.xp.is-trail.is-night .wd-tools { color: var(--pale); }
+
+/* ---------- About ----------
+   On paper: the statement (it fills with the scroll), the two paragraphs in the right half, then three lists side by
+   side; the pale ribbed water lies under it in pools (AboutWater). */
+.ab { position: relative; z-index: 1; background: var(--paper); color: var(--ink); letter-spacing: 0.01em; padding: var(--sec-y) var(--pad); }
 .ab > *:not(canvas) { position: relative; z-index: 1; }
-.ab-grad { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
-.ab .vn-h2 { letter-spacing: -0.015em; color: var(--paper-2); }
-.ab-lead { max-width: 20em; margin: var(--sec-gap) 0 0; font-weight: 400; font-size: calc(var(--t-head) - 4px); line-height: 1.05; letter-spacing: 0.004em; color: var(--paper-2); }
-.ab-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 112px) var(--gutter); margin-top: clamp(64px, 10vh, 120px); align-items: start; }
-@media (max-width: 759px) { .ab-grid { grid-template-columns: 1fr; margin-top: 48px; } }
-.ab-body { margin: 0; max-width: 30em; font-size: var(--t-copy); line-height: 1.55; letter-spacing: 0.022em; font-weight: 400; color: var(--paper-2); }
-/* "Currently exploring" gets a short underline that draws left to right as it comes into view */
-.ab-ul { display: inline-block; position: relative; padding-bottom: 6px; margin: 0; font-size: calc(var(--t-body) - 2px); line-height: 1.4; letter-spacing: 0.03em; font-weight: 400; color: var(--pale); }
+/* the pale ribbed water, aware of the page: large pools in the corners and between the blocks of text, slipping under
+   some of it (AboutWater measures them). The canvas is a screen tall and rides with the section. */
+.ab-water { position: absolute; left: 0; top: 0; width: 100%; height: calc(100vh + 240px); height: calc(100lvh + 240px); max-height: 100%; display: block; pointer-events: none; z-index: 0; will-change: transform; }
+.ab .vn-h2 { letter-spacing: -0.015em; color: var(--ink); }
+.ab-lead { max-width: 13.5em; margin: var(--sec-gap) 0 0; font-weight: 400; font-size: clamp(38px, 6.7vw, 124px); line-height: 1; letter-spacing: -0.035em; color: var(--ink); text-wrap: balance; }
+.ab-s { font-family: var(--font-accent); letter-spacing: -0.03em; }
+/* the two ideas of the sentence get a soft marker stroke once they have been read (the motion layer sets .is-read;
+   without it, or with reduced motion, the stroke simply shows) */
+.ab-l, .ab-s { background: linear-gradient(var(--marker), var(--marker)) 0 78% / 100% .3em no-repeat; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-size 1.1s cubic-bezier(.22, 1, .36, 1); }
+.ab-s { transition-delay: .15s; }
+@media (prefers-reduced-motion: no-preference) { .vn-js .ab-lead:not(.is-read) :is(.ab-l, .ab-s) { background-size: 0 .3em; } }
+.ab-copy { margin: clamp(72px, 14vh, 160px) 0 0 auto; width: calc((100% - var(--gutter)) / 2); }
+.ab-body { margin: 0; max-width: 30em; font-size: var(--t-copy); line-height: 1.55; letter-spacing: 0.022em; font-weight: 400; color: var(--ink-2); }
+.ab-body + .ab-body { margin-top: 1.1em; }
+.ab-k { font-weight: 500; color: var(--ink); }
+.ab-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(40px, 6vw, 112px) var(--gutter); margin-top: clamp(72px, 14vh, 160px); align-items: start; }
+@media (max-width: 1023px) { .ab-copy { width: auto; margin-top: 56px; } .ab-grid { grid-template-columns: 1fr; gap: 56px; } }
+/* each list heading gets a short underline that draws left to right as it comes into view */
+.ab-ul { display: inline-block; position: relative; padding-bottom: 6px; margin: 0; font-size: calc(var(--t-body) - 2px); line-height: 1.4; letter-spacing: 0.03em; font-weight: 500; color: var(--deep); }
 .ab-ul::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: currentColor; transform-origin: 0 50%; transition: transform 1s var(--ease-ui) .4s; }
 .ab-items { margin: clamp(24px, 4vh, 40px) 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: clamp(16px, 2.6vh, 26px); }
-.ab-items li { position: relative; padding-left: 24px; font-size: var(--t-copy); line-height: 1.45; letter-spacing: 0.022em; font-weight: 400; color: var(--paper-2); }
+.ab-items li { position: relative; padding-left: 24px; font-size: var(--t-copy); line-height: 1.45; letter-spacing: 0.022em; font-weight: 400; color: var(--ink); }
 /* small coral squares (the site's dot motif), set in one after another */
-.ab-items li::before { content: ""; position: absolute; left: 0; top: calc(.725em - 3px); width: 6px; height: 6px; background: var(--coral-lt); transition: transform .7s var(--ease-ui), opacity .4s ease; }
+.ab-items li::before { content: ""; position: absolute; left: 0; top: calc(.725em - 3px); width: 6px; height: 6px; background: var(--coral); transition: transform .7s var(--ease-ui), opacity .4s ease; }
 /* waiting state only once the motion layer runs, so without JS the underline and bullets simply show */
 .vn-js .ab-ul:not(.is-in)::after { transform: scaleX(0); }
 .vn-js .ab-list:not(.is-in) li::before { opacity: 0; transform: scale(.5); }
@@ -142,12 +340,15 @@
 .ab-list.is-in li:nth-child(2)::before { transition-delay: .67s; }
 .ab-list.is-in li:nth-child(3)::before { transition-delay: .79s; }
 .ab-list.is-in li:nth-child(4)::before { transition-delay: .91s; }
-@media (prefers-reduced-motion: reduce) { .ab-ul::after, .ab-items li::before { transition: none; } }
+.ab-list.is-in li:nth-child(5)::before { transition-delay: 1.03s; }
+/* !important: the word splitter in motion/reveal.ts sets an inline display on childless elements */
+.ab-items small { display: block !important; margin-top: 2px; font-size: var(--t-small); letter-spacing: 0.03em; color: var(--ink-2); }
+@media (prefers-reduced-motion: reduce) { .ab-ul::after, .ab-items li::before, .ab-l, .ab-s { transition: none; } }
 
 /* ---------- Contact ---------- */
 .ct { --water: clamp(220px, 30vh, 300px); position: relative; overflow: hidden; min-height: 100vh; min-height: 100svh; background: var(--paper); }
 .ct-main { position: relative; z-index: 3; padding: var(--sec-y) var(--pad) calc(var(--water) + clamp(48px, 8vh, 96px)); }
-.ct-title { margin: 0; font-weight: 400; font-size: calc(var(--t-name) - 8px); line-height: .8; letter-spacing: -0.03em; color: var(--ink); }
+.ct-title { margin: 0 0 0 -.03em; font-weight: 400; font-size: calc(var(--t-name) - 8px); line-height: .8; letter-spacing: -0.03em; color: var(--ink); }
 .ct-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 112px) var(--gutter); margin-top: clamp(56px, 9vh, 112px); align-items: end; }
 @media (max-width: 759px) { .ct-body { grid-template-columns: 1fr; } .ct { --water: 300px; } }
 .ct-lead { margin: 0; max-width: 22em; font-size: var(--t-lead); line-height: 1.4; letter-spacing: -0.015em; font-weight: 400; color: var(--ink); }
@@ -166,14 +367,15 @@
 .ct-acts .vn-cta { gap: 12px; padding: 0 22px; }
 .ct-lk { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; color: var(--ink); text-decoration: none; font-size: 15px; }
 .ct-lk:hover { color: var(--coral-dk); }
-.ct-water { position: absolute; z-index: 1; left: -6%; right: -6%; bottom: -60px; height: calc(var(--water) + 60px); background: var(--deep); transform: rotate(-2deg); transform-origin: 50% 100%; filter: url(#ct-shore); }
+/* the tide: over the page as Contact arrives, it drains to the foot (ContactTide sets its transform; this is where it
+   rests without script). The shoreline is drawn by its gradient; without WebGL the teal has a straight edge. */
+.ct-water { position: absolute; z-index: 4; left: 0; right: 0; top: 0; height: calc(100% + 80px); background: var(--deep); transform: translateY(calc(100% - var(--water) - 160px)); transform-origin: 0 0; will-change: transform; }
 .ct-water.has-grad { background: none; }
 .ct-water:not(.has-grad) [data-grad] { display: none; }
 .ct-water canvas { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
-.ct-foot { position: absolute; z-index: 3; left: var(--pad); right: var(--pad); bottom: clamp(20px, 4vh, 36px); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 24px; color: var(--paper-2); font-size: 14px; font-weight: 400; }
+.ct-foot { position: absolute; z-index: 5; left: var(--pad); right: var(--pad); bottom: clamp(20px, 4vh, 36px); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 24px; color: var(--paper-2); font-size: 14px; font-weight: 400; }
 .ct-foot nav { display: flex; gap: 24px; }
 .ct-fl { color: var(--paper-2); text-decoration: none; }
 .ct-fl:hover { color: var(--coral-lt); }
 .ct-fl:focus-visible { outline: 2px solid var(--coral-lt); outline-offset: 4px; }
 @media (max-width: 759px) { .ct-foot { row-gap: 16px; } .ct-foot nav { gap: 32px; } }
-.ct-svg { position: absolute; width: 0; height: 0; }

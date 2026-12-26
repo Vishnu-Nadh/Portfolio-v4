@@ -3,8 +3,8 @@ import { wHex } from "@/lib/color";
 import { ORDER, type MotionEngine } from "@/motion/engine";
 import type { WaterColors, WaterField } from "./WaterField";
 
-// Port of the reference's initWater + renderWater, shared by every live WaterField (hero, Experience band, What I do
-// pictures): one set of page pointer listeners, one frame callback, one idle clock (30fps after 20s without pointer
+// Port of the reference's initWater + renderWater, shared by every live WaterField (hero, What I do pictures,
+// Experience, About): one set of page pointer listeners, one frame callback, one idle clock (30fps after 20s without pointer
 // input). Fields join while their island is mounted and leave when it unmounts; the listeners go with the last one.
 
 type After = () => void;
@@ -32,14 +32,20 @@ class WaterHub {
       fine = window.matchMedia(FINE_POINTER).matches,
       wide = window.innerWidth >= C.band.minWidth;
     const w = f.cv.clientWidth || 0;
-    const xpFull = window.innerWidth < 1024 && !!f.cv.closest(".xp"); // phones/tablets: the band fills Experience
-    f.diagonal = f.cv.getAttribute("data-water-band") === "corner";
-    f.bandEnabled = (xpFull || (fine && wide)) && f.cv.getAttribute("data-water-band") !== "none";
+    // the pale ribbed water, filling its section (draft wSize): any canvas with data-water-band="full" gets it, and
+    // Experience on phones and tablets with reduced motion (otherwise its light runs there). "aware" is the same, but in
+    // pools placed by the section (About, measureAbout), at its own DPR cap
+    const kind = f.cv.getAttribute("data-water-band");
+    f.aware = kind === "aware";
+    if (f.aware) f.cap = window.innerWidth < 1024 ? 1.5 : 1;
+    const full = f.aware || kind === "full" || (window.innerWidth < 1024 && this.m.reduce && !!f.cv.closest(".xp"));
+    f.diagonal = kind === "corner";
+    f.bandEnabled = (full || (fine && wide)) && kind !== "none";
     // past CONTENT_MAX the band keeps its edge where it falls on the centred content (40vw of the widest layout,
     // plus the extra side margin)
     const vw = window.innerWidth,
       bandVw = (Math.min(vw, CONTENT_MAX) * C.band.widthVw) / 100 + Math.max(0, (vw - CONTENT_MAX) / 2);
-    f.bandW = xpFull ? w : f.diagonal ? w * C.band.cornerSpread * 1.15 : Math.min(bandVw, w);
+    f.bandW = full ? w : f.diagonal ? w * C.band.cornerSpread * 1.15 : Math.min(bandVw, w);
     f.bandHalf = C.band.cornerSpread;
     f.resize();
   }
@@ -157,9 +163,10 @@ class WaterHub {
     }
     const d = dt + this.wAcc;
     this.wAcc = 0;
-    const reduce = this.m.reduce;
+    const reduce = this.m.reduce,
+      gone = this.m.stage.hero.gone ? this.hero() : null; // scrolled past the hero: its water and wash stop drawing
     this.WF.forEach((f) => {
-      if (f.vis && (f.fixed || f.cv.offsetParent !== null)) f.frame(d, PROPS, this.col, reduce);
+      if (f.vis && f !== gone && (f.fixed || f.cv.offsetParent !== null)) f.frame(d, PROPS, this.col, reduce || !!(f.still && f.still()));
     });
     this.after.forEach((fn) => fn());
   }
@@ -171,4 +178,3 @@ export function waterHub(m: MotionEngine): WaterHub {
   if (!h) hubs.set(m, (h = new WaterHub(m)));
   return h;
 }
-export type { WaterHub };

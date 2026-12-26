@@ -7,17 +7,17 @@ import { GradientField } from "../gradient/GradientField";
 import { gradHub } from "../gradient/hub";
 
 /**
- * The theme gradient (reference initGrad) for About ("about": the section's background) or Contact ("band": the
- * water band under the footer, whose torn shoreline stays the SVG filter). Without WebGL the CSS colours remain.
+ * The theme gradient (reference initGrad) for the Contact tide, cut to a torn shoreline along its top edge (motion/
+ * sections.ts ContactTide moves it). Without WebGL the plain teal remains, with a straight edge.
  */
-export default function GradientCanvas({ kind }: { kind: "about" | "band" }) {
+export default function GradientCanvas() {
   const m = useMotion();
   useEffect(() => {
-    const host = document.querySelector<HTMLElement>(kind === "about" ? "#about" : "#contact [data-ct-water]");
+    const host = document.querySelector<HTMLElement>("#contact [data-ct-water]");
     if (!host) return;
-    const cv = makeCanvas({ "data-grad": kind === "band" ? "band" : "" }, kind === "about" ? "ab-grad" : undefined);
+    const cv = makeCanvas({ "data-grad": "shore" });
     host.prepend(cv);
-    const f = new GradientField(cv);
+    const f = new GradientField(cv, true);
     const hub = gradHub(m);
     let added = false,
       dead = false;
@@ -29,7 +29,7 @@ export default function GradientCanvas({ kind }: { kind: "about" | "band" }) {
         cv.remove();
         return;
       }
-      if (kind === "band") host.classList.add("has-grad");
+      host.classList.add("has-grad");
       f.onLost = () => host.classList.remove("has-grad");
       hub.add(f);
       added = true;
@@ -41,6 +41,6 @@ export default function GradientCanvas({ kind }: { kind: "about" | "band" }) {
       f.dispose();
       cv.remove();
     };
-  }, [m, kind]);
+  }, [m]);
   return null;
 }

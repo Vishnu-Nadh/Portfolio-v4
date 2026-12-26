@@ -1,11 +1,15 @@
 "use client";
 
 import { useEffect } from "react";
+import { STAGE_PINNED } from "@/config";
 import { useMotion } from "./MotionProvider";
 import { HeroMotion } from "./hero";
+import { Impact } from "./impact";
 import { openingReveal } from "./opening";
 import { Reveals } from "./reveal";
-import { aboutUnderline, CoverParallax, impactCounters, whatBackground, whatFill, whatRefs, WorkMotion } from "./sections";
+import { Stage } from "./stage";
+import { aboutLead, aboutUnderline, ContactTide, CoverParallax } from "./sections";
+import { Way } from "./way";
 
 /** document.fonts.load for a family list held in a CSS variable (next/font's generated names). */
 function loadFont(varName: string) {
@@ -14,8 +18,8 @@ function loadFont(varName: string) {
 }
 
 /**
- * The page's motion, attached in the reference's mount order: hero entry and fits, What I do, Impact, Experience,
- * the About slide-over, About's underline, text reveals, then the What I do fills. Once fonts are in (or 350ms), the
+ * The page's motion: hero entry and fits, Impact, Experience, the About slide-over, About's underline, the text
+ * reveals, then the hero and What I do stage (it reveals its sheets with the split text). Once fonts are in (or 350ms), the
  * opening reveal runs and starts the hero entry. Holds no content; renders nothing.
  */
 export default function PageMotion() {
@@ -32,14 +36,20 @@ export default function PageMotion() {
     offs.push(hero.prepare());
 
     const rv = new Reveals(m);
-    const xpSec = document.querySelector<HTMLElement>("[data-xp]");
-    const work = xpSec ? new WorkMotion(m, xpSec, rv) : null;
+    const stage = new Stage(m, hero, rv);
+    const impact = new Impact(m, rv, stage);
     const covers = new CoverParallax(m);
+    const tide = new ContactTide(m, rv);
+    const xpSec = document.querySelector<HTMLElement>("[data-xp]");
+    const work = xpSec ? new Way(m, xpSec, rv, covers) : null;
 
     const remeasure = () => {
       hero.measure();
+      stage.measure();
+      impact.measure();
       work?.measure();
       covers.measure();
+      tide.measure();
     };
     // fonts first (or 350ms, whichever is sooner), then the fits, the opening reveal and the entry; the fits run again
     // once fonts land
@@ -61,22 +71,39 @@ export default function PageMotion() {
       if (!dead) remeasure();
     });
 
-    const W = whatRefs();
-    offs.push(impactCounters(m));
+    offs.push(impact.init());
     if (work) offs.push(work.init());
     offs.push(covers.init());
     offs.push(aboutUnderline(m));
-    rv.init((el) => !!(work && work.pinned && el.closest("[data-xp-item]")));
+    offs.push(aboutLead(m));
+    // the held stages reveal their own text: What I do its sheets, Impact its heading and each figure in turn
+    const held = window.matchMedia(STAGE_PINNED).matches;
+    rv.init(
+      (el) => !!((held && el.closest("[data-wd]")) || (!impact.dead && el.closest("[data-im]")) || (work && work.pinned && el.closest("[data-xp-item]")) || (!m.reduce && el.closest("[data-ct]"))),
+      held,
+    );
     offs.push(() => rv.dispose());
-    if (W) offs.push(whatFill(m, W));
+    offs.push(tide.init()); // after the split: it may reveal at once (reloaded at the foot)
+    offs.push(stage.init());
     if (work && work.pinned && work.on >= 0) work.reveal(xpSec!.querySelectorAll<HTMLElement>("[data-xp-item]")[work.on]);
-    if (W) offs.push(whatBackground(m, W));
 
-    const ro = new ResizeObserver(() => hero.measure());
+    const ro = new ResizeObserver(() => {
+      hero.measure();
+      stage.measure();
+    });
     ro.observe(root);
+    // a resize that changes neither the width nor the stage height (100svh) is a phone's address bar moving: ignored
+    let szk = document.documentElement.clientWidth + "x" + m.sv();
     const onResize = () => {
+      m.svReset();
+      const k = document.documentElement.clientWidth + "x" + m.sv();
+      if (k === szk) return;
+      szk = k;
+      stage.measure();
+      impact.measure();
       work?.measure();
       covers.measure();
+      tide.measure();
     };
     window.addEventListener("resize", onResize);
 

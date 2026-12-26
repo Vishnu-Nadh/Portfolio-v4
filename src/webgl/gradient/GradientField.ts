@@ -4,13 +4,13 @@ import { finishProgram, fullTriangle, loseContext, startProgram, startShader, wh
 import { G_FS } from "./shader";
 
 // Port of the reference's GradientField: a slow, domain-warped gradient in the brand's deep greens and teals with a
-// whisper of coral, dithered by fine grain. Used by About, the Contact band and the menu sheet (whose reveal circle
-// it draws with a rippled rim, from `rev`).
+// whisper of coral, dithered by fine grain. Used by the Contact tide (`shore`: cut to a torn shoreline along its top
+// edge) and the menu sheet (whose reveal circle it draws with a rippled rim, from `rev`).
 
 type MenuRim = { x: number; y: number; r: number; f: number; amp: number; t: number };
 
 const OPTS: WebGLContextAttributes = { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: "low-power" };
-const UNIFORMS = ["uRes", "uDpr", "uTime", "uScale", "uWarp", "uCoral", "uGrain", "uC0", "uC1", "uC2", "uC3", "uC4", "uRev", "uRevAmp", "uRevT"];
+const UNIFORMS = ["uRes", "uDpr", "uTime", "uScale", "uWarp", "uCoral", "uGrain", "uShore", "uShoreTop", "uShoreAmp", "uTilt", "uC0", "uC1", "uC2", "uC3", "uC4", "uRev", "uRevAmp", "uRevT"];
 
 export class GradientField {
   cv: HTMLCanvasElement;
@@ -19,6 +19,7 @@ export class GradientField {
   dirty = true;
   t = Math.random() * 40;
   rev: MenuRim | null = null;
+  shore: boolean;
   gl: GL | null = null;
   private p: WebGLProgram | null = null;
   private buf: WebGLBuffer | null = null;
@@ -34,8 +35,9 @@ export class GradientField {
     if (this.onLost) this.onLost();
   };
 
-  constructor(canvas: HTMLCanvasElement) {
+  constructor(canvas: HTMLCanvasElement, shore = false) {
     this.cv = canvas;
+    this.shore = shore;
     let gl: GL | null = null;
     try {
       gl = canvas.getContext("webgl", OPTS) as WebGLRenderingContext | null;
@@ -93,7 +95,10 @@ export class GradientField {
     gl.uniform1f(u.uWarp, P("gradWarp") ?? C.warp);
     gl.uniform1f(u.uCoral, P("gradCoral") ?? C.coral);
     gl.uniform1f(u.uGrain, P("gradGrain") ?? C.grain);
-    // the shader's torn-shoreline mode (uShore) is never used here: its uniforms stay at their default 0, so it is off
+    gl.uniform1f(u.uShore, this.shore ? 1 : 0);
+    gl.uniform1f(u.uShoreTop, 60 + C.shoreAmp * 0.4);
+    gl.uniform1f(u.uShoreAmp, C.shoreAmp);
+    gl.uniform1f(u.uTilt, C.shoreTilt);
     (["uC0", "uC1", "uC2", "uC3", "uC4"] as const).forEach((k, i) => gl.uniform3fv(u[k], cols[i]));
     const rv = this.rev;
     gl.uniform4f(u.uRev, rv ? rv.x : 0, rv ? r.height - rv.y : 0, rv ? rv.r : -1, rv ? rv.f : 1);

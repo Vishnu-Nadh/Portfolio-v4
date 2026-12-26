@@ -4,7 +4,7 @@ import { person, site, social } from "@/content/site";
 export function structuredData() {
   const url = `${site.url}/`;
   const [locality, country] = person.location.split(",").map((s) => s.trim());
-  const sameAs = [social.linkedin.href, social.instagram.href];
+  const sameAs = [social.linkedin.href, social.github.href, social.instagram.href];
   return [
     {
       "@context": "https://schema.org",

@@ -1,4 +1,4 @@
-// GENERATED VERBATIM from reference/Hero-v2.dc.html lines 895-933 (only `export` added). Do not edit or retune.
+// GENERATED VERBATIM from reference/Motion-v3.dc.html lines 1214-1252 (only `export` added). Do not edit or retune.
 
 export const G_FS = `#ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;

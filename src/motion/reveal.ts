@@ -23,8 +23,11 @@ export class Reveals {
 
   constructor(private m: MotionEngine) {}
 
-  /** Split and observe. `skip` leaves out elements another part reveals itself (the pinned roles). */
-  init(skip: (el: HTMLElement) => boolean) {
+  /**
+   * Split and observe. `skip` leaves out elements another part reveals itself (the What I do stage, the pinned roles).
+   * `held`: What I do is a pinned stage; otherwise titles and copy in its sheets and the roles come in at 10%.
+   */
+  init(skip: (el: HTMLElement) => boolean, held = true) {
     if (this.m.reduce || !window.IntersectionObserver) return;
     const svg = document.createElementNS(NS, "svg");
     svg.setAttribute("width", "0");
@@ -51,8 +54,11 @@ export class Reveals {
     this.io = new IntersectionObserver((es) => order(es, this.io!), { rootMargin: "0px 0px -12% 0px" });
     // titles and copy inside What I do and Experience wait until they are well into view (they were firing as soon as
     // they crossed the edge, so the warp had settled before the eye got there)
-    this.io2 = new IntersectionObserver((es) => order(es, this.io2!), { rootMargin: "0px -30% -26% 0px" });
-    heads.concat(lines.filter((el) => !skip(el))).forEach((el) => (el.closest(GROUP) ? this.io2! : this.io!).observe(el));
+    this.io2 = new IntersectionObserver((es) => order(es, this.io2!), { rootMargin: held ? "0px -30% -26% 0px" : "0px 0px -10% 0px" });
+    heads
+      .concat(lines)
+      .filter((el) => !skip(el))
+      .forEach((el) => (el.closest(GROUP) ? this.io2! : this.io!).observe(el));
   }
 
   dispose() {
@@ -132,7 +138,8 @@ export class Reveals {
         } else if (n.nodeType === 1) {
           const e = n as HTMLElement;
           if (e.classList.contains("vn-sr") || e.tagName === "WBR" || e.tagName === "BR") return;
-          if (e.children.length) walk(e);
+          // bold phrases (About) hold several words: split them too, or a phrase is one unbreakable block on phones
+          if (e.children.length || e.tagName === "STRONG") walk(e);
           else {
             e.style.display = "inline-block";
             e.style.opacity = "0";
@@ -143,6 +150,11 @@ export class Reveals {
       });
     walk(el);
     el._W = W;
+  }
+
+  /** Letters of a split heading. */
+  letters(el: Element): HTMLElement[] {
+    return (el as Split)._L ?? [];
   }
 
   /** Words of an element (after splitting). */
@@ -170,7 +182,7 @@ export class Reveals {
     }
   }
 
-  private revealHead(h: Split, d = 0) {
+  revealHead(h: Split, d = 0) {
     const L = h._L || [],
       n = L.length;
     if (!n) return;
@@ -289,7 +301,8 @@ export class Reveals {
   private subWarp(el: HTMLElement) {
     return Math.min(16, Math.max(6, (parseFloat(getComputedStyle(el).fontSize) || 16) * 0.11)); // softer, so it reads as water, not a glitch
   }
-  private warp(el: HTMLElement, delay: number, dur: number, amt?: number) {
+  /** `twin`: a second element that takes the same warp (What I do's paper copy of a word). */
+  warp(el: HTMLElement, delay: number, dur: number, amt?: number, twin?: HTMLElement) {
     if (!this.svg) return;
     const id = "vnw" + ++this.fid,
       f = document.createElementNS(NS, "filter");
@@ -317,6 +330,7 @@ export class Reveals {
       const v = k * max;
       dm.setAttribute("scale", v.toFixed(1));
       el.style.filter = v > 0.3 ? "url(#" + id + ")" : "";
+      if (twin) twin.style.filter = el.style.filter;
     };
     set(1);
     this.m.tw(
@@ -326,6 +340,7 @@ export class Reveals {
       (v) => set(1 - v),
       () => {
         el.style.filter = "";
+        if (twin) twin.style.filter = "";
         f.remove();
       },
     );

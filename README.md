@@ -45,15 +45,15 @@ src/
   motion/         scroll engine, reveals, text fitting, section animations (client)
   webgl/
     core/         WebGL helpers (async shader compile, programs, buffers)
-    water/        water ripple field: hero, works list, Experience band
+    water/        water field: hero, What I do pictures, Experience light, About water
     wash/         hero colour wash
-    gradient/     menu and section gradient field
+    gradient/     gradient field: menu sheet, Contact tide
     islands/      client components that mount each effect
   styles/         tokens, base, chrome, hero and section CSS
   lib/            fonts, SEO (JSON-LD), OG image, colour helpers
 public/
   fonts/          Neue Montreal (300/400/500), Roxborough CF
-  images/         What I do images (also the band texture: architecture.webp)
+  images/         What I do images and the ribbed-glass band texture (water-band.webp)
   brand/          logo / favicon
 ```
 
@@ -61,8 +61,9 @@ public/
 
 - **Content stays HTML.** Every section renders on the server, and all text is real DOM text. Motion and WebGL load afterwards as client islands (`next/dynamic`, `ssr: false`), so the page works and reads correctly without them.
 - **One loop.** `motion/engine.ts` runs Lenis and every frame callback from a single rAF loop. It stops drawing when nothing is moving.
-- **Shaders compile off the main thread.** Shaders compile in the background where the browser supports it (`KHR_parallel_shader_compile`). Each effect exposes a `ready` promise and starts only once it resolves. Until then a CSS fallback shows: the menu circle and the Experience band gradient.
+- **Shaders compile off the main thread.** Shaders compile in the background where the browser supports it (`KHR_parallel_shader_compile`). Each effect exposes a `ready` promise and starts only once it resolves. Until then a CSS fallback shows: the menu circle, the plain teal tide in Contact, and the band gradient behind Experience on phones with reduced motion.
 - **Fallbacks.** With `prefers-reduced-motion`, effects are static or skipped. Without WebGL, the CSS backgrounds stay in place.
+- **One object runs through the page.** The coral square, the full stop after the name, opens into What I do (hero), divides into every site it stands for (Impact), and walks the career as a path of light (Experience); then the About statement fills with the scroll and the Contact tide drains to the foot. Each stage is scroll-driven inside the one loop; phones, short windows and reduced motion get a plain, readable page.
 - **Hero text fit.** An inline script sizes the hero name before first paint to avoid layout shift, then runs again once the fonts load.
 
 ## Budgets

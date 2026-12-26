@@ -1,9 +1,9 @@
 import { WATER_CFG, type Props } from "@/config";
 import type { RevealRim } from "@/motion/engine";
 import { finishProgram, fullTriangle, loseContext, startProgram, startShader, wBayer16, whenLinked, type GL, type Program, type Uniforms } from "../core/gl";
-import { W_DOMTEXT, W_GLASS, W_LIVE, W_SIM_DROP, W_SIM_UPD, W_VS, W_WORKS } from "./shaders";
+import { W_DOMTEXT, W_GLASS, W_LIVE, W_SIM_DROP, W_SIM_UPD, W_VS } from "./shaders";
 
-// Port of the reference's WaterField (Hero-v2.dc.html, class WaterField): a height-field ripple sim on two half-float
+// Port of the reference's WaterField (Motion-v3.dc.html, class WaterField): a height-field ripple sim on two half-float
 // targets, press rings, the opening reveal's rim, and the Experience band baked from a photo into ribbed glass. One
 // WebGL context per field. Logic, constants and draw order are the reference's; only types were added.
 
@@ -16,6 +16,8 @@ type Ptr = {
 };
 type DropShape = { w: number; h: number; corner?: number };
 type Post = (gl: GL, props: Props, colors: WaterColors, reduce: boolean) => void;
+/** The optional programs an island asks for (the sim, live pass and, with a band photo, the glass are always made). */
+export type FieldPrograms = { text?: boolean };
 
 const OPTS: WebGLContextAttributes = { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false };
 
@@ -30,8 +32,8 @@ export class WaterField {
   dirty = true;
   gl: GL | null = null;
   v2 = false;
-  P: { upd: Program | null; drop: Program | null; glass: Program | null; live: Program | null; text: Program | null; works: Program | null } = {
-    upd: null, drop: null, glass: null, live: null, text: null, works: null,
+  P: { upd: Program | null; drop: Program | null; glass: Program | null; live: Program | null; text: Program | null } = {
+    upd: null, drop: null, glass: null, live: null, text: null,
   };
   lastDrop = -1e9;
   cleared = true;
@@ -50,19 +52,39 @@ export class WaterField {
   dpr = 1;
   simOn = false;
   rsT: ReturnType<typeof setTimeout> | 0 = 0;
+  /** Programs started later with load(), deleted with the field. */
+  private extra: Program[] = [];
+  private vs: WebGLShader | null = null;
   /** Resolves once the programs are linked: true when the field is usable. */
   ready: Promise<boolean> = Promise.resolve(false);
   // set by the owner (reference: wSize, initWorksWater, initHeroTextGL)
   bandEnabled = false;
   diagonal = false;
+  /** About (draft aware): the band lies on the page in pools, read from a mask the section builds (setMask). */
+  aware = false;
+  /** Its own DPR cap (draft f.cap); without it, WATER_CFG.dprCap. */
+  cap = 0;
+  mask: WebGLTexture | null = null;
+  /** The section's height in px (the mask spans it) and how far the canvas has ridden down it. */
+  pageH = 1;
+  scr = 0;
   bandW = 0;
   bandHalf = 1 / 3;
   fixed = false;
   noLive = false;
+  /** Where the pointer may touch the water (client px); without it, anywhere over the canvas (draft f.gate). */
+  gate: ((x: number, y: number) => boolean) | null = null;
   rev: RevealRim | null = null;
   pre: (() => boolean) | null = null;
-  /** Drawn first, opaque, before the live pass (the hero wash, folded into this context); the live pass then blends over it. */
-  under: ((gl: GL) => void) | null = null;
+  /** While true, the field holds its last frame, as with reduced motion (About at rest). */
+  still: (() => boolean) | null = null;
+  /**
+   * Drawn first, opaque, before the live pass (the hero wash folded into this context, Experience's night water); the
+   * live pass then blends over it.
+   */
+  under: ((gl: GL, props: Props, reduce: boolean) => void) | null = null;
+  /** The band's strength (draft bandK): 0 while something else is drawn under the water. */
+  bandK = 1;
   post: Post | null = null;
   onLost: (() => void) | null = null;
   onDrop: ((x: number, y: number, s: number) => void) | null = null;
@@ -74,7 +96,7 @@ export class WaterField {
     if (this.onLost) this.onLost();
   };
 
-  constructor(canvas: HTMLCanvasElement, host: HTMLElement, src: string | null) {
+  constructor(canvas: HTMLCanvasElement, host: HTMLElement, src: string | null, want: FieldPrograms = {}) {
     this.cv = canvas;
     this.host = host;
     this.src = src;
@@ -89,17 +111,18 @@ export class WaterField {
     this.v2 = typeof WebGL2RenderingContext !== "undefined" && gl instanceof WebGL2RenderingContext;
     // a lost context falls back to the DOM (the hero name shows again, pictures show as images)
     canvas.addEventListener("webglcontextlost", this.onCtxLost);
-    // the programs compile off the main thread; the field is usable (ok) once `ready` resolves true
-    const vs = startShader(gl, gl.VERTEX_SHADER, W_VS);
+    // the programs compile off the main thread; the field is usable (ok) once `ready` resolves true. Only the ones
+    // this field uses: the glass bakes a band photo, the others are asked for by the island
+    const vs = (this.vs = startShader(gl, gl.VERTEX_SHADER, W_VS));
     const pend = {
-      upd: startProgram(gl, vs, W_SIM_UPD), drop: startProgram(gl, vs, W_SIM_DROP), glass: startProgram(gl, vs, W_GLASS),
-      live: startProgram(gl, vs, W_LIVE), text: startProgram(gl, vs, W_DOMTEXT), works: startProgram(gl, vs, W_WORKS),
+      upd: startProgram(gl, vs, W_SIM_UPD), drop: startProgram(gl, vs, W_SIM_DROP), glass: src ? startProgram(gl, vs, W_GLASS) : null,
+      live: startProgram(gl, vs, W_LIVE), text: want.text ? startProgram(gl, vs, W_DOMTEXT) : null,
     };
     this.ready = whenLinked(gl, Object.values(pend)).then(() => {
       if (this.gl !== gl || gl.isContextLost()) return false;
       this.P = {
         upd: finishProgram(gl, pend.upd), drop: finishProgram(gl, pend.drop), glass: finishProgram(gl, pend.glass),
-        live: finishProgram(gl, pend.live), text: finishProgram(gl, pend.text), works: finishProgram(gl, pend.works),
+        live: finishProgram(gl, pend.live), text: finishProgram(gl, pend.text),
       };
       this.setup(gl);
       return this.ok;
@@ -109,7 +132,7 @@ export class WaterField {
   /** The rest of the reference constructor, once the programs are linked. */
   private setup(gl: GL) {
     const src = this.src;
-    if (!this.P.live || !this.P.glass) return;
+    if (!this.P.live || (src && !this.P.glass)) return;
     this.buf = fullTriangle(gl);
     gl.disable(gl.DEPTH_TEST);
     gl.disable(gl.BLEND);
@@ -138,6 +161,23 @@ export class WaterField {
     }
   }
 
+  /**
+   * Another program, started later and linked off the main thread like the rest (an island adds what it needs once
+   * the page is calm). With `vsSrc` it gets its own vertex shader, with attribute 1 named `a`. Null if it fails.
+   */
+  load(fs: string, vsSrc?: string): Promise<Program | null> {
+    const gl = this.gl;
+    if (!gl || !this.vs || gl.isContextLost()) return Promise.resolve(null);
+    const vs = vsSrc ? startShader(gl, gl.VERTEX_SHADER, vsSrc) : this.vs,
+      x = startProgram(gl, vs, fs, true, vsSrc ? [1, "a"] : [0, "p"]);
+    return whenLinked(gl, [x]).then(() => {
+      if (this.gl !== gl || gl.isContextLost()) return null;
+      const P = finishProgram(gl, x);
+      if (P) this.extra.push(P);
+      return P;
+    });
+  }
+
   tex(w: number, h: number, ifmt: number, type: number, data?: TexImageSource): WebGLTexture {
     const gl = this.gl!,
       t = gl.createTexture()!;
@@ -161,12 +201,28 @@ export class WaterField {
     return ok ? f : null;
   }
 
+  /** How open each spot of the section is (0 paper, 1 water), first row at the top; H = the section's height in px. */
+  setMask(data: Uint8Array, w: number, h: number, H: number) {
+    if (!this.ok) return;
+    const gl = this.gl!;
+    if (this.mask) gl.deleteTexture(this.mask);
+    gl.activeTexture(gl.TEXTURE3);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    this.mask = this.tex(1, 1, gl.RGBA, gl.UNSIGNED_BYTE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, w, h, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, data);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+    this.pageH = H;
+    this.dirty = true;
+  }
+
   /** Size the canvas and the sim to the host; the band is baked again after (the caller debounces). */
   resize() {
     if (!this.ok) return;
     const gl = this.gl!;
     this.css = [Math.max(1, this.cv.clientWidth), Math.max(1, this.cv.clientHeight)];
-    this.dpr = Math.min(window.devicePixelRatio || 1, WATER_CFG.dprCap);
+    this.dpr = Math.min(window.devicePixelRatio || 1, this.cap || WATER_CFG.dprCap);
     this.cv.width = Math.round(this.css[0] * this.dpr);
     this.cv.height = Math.round(this.css[1] * this.dpr);
     const S = this.S;
@@ -212,7 +268,7 @@ export class WaterField {
       gl.deleteFramebuffer(this.glassFb);
       this.glassFb = null;
     }
-    if (!bandOn || !this.img) return;
+    if (!bandOn || !this.img || !this.P.glass) return;
     const bw = Math.round(this.bandW * this.dpr),
       bh = this.cv.height;
     if (bw < 2 || bh < 2) return;
@@ -228,7 +284,7 @@ export class WaterField {
     x.globalAlpha = B.alpha;
     x.drawImage(im, (bw - dw) / 2, 0, dw, bh);
     x.globalAlpha = 1;
-    if (!this.diagonal) {
+    if (!this.diagonal && !this.aware) {
       x.globalCompositeOperation = "destination-in";
       const g = x.createLinearGradient(0, 0, bw, 0);
       g.addColorStop(0, "rgba(0,0,0,0)");
@@ -284,7 +340,7 @@ export class WaterField {
       gl.uniform1f(P.u.uSmooth, B.glassSmooth);
       gl.uniform1f(P.u.uFrost, B.frost);
       gl.uniform1f(P.u.uAmount, B.glassAmount);
-      gl.uniform1f(P.u.uFoot, this.diagonal ? 0.04 : B.bottomFade);
+      gl.uniform1f(P.u.uFoot, this.aware ? 0.0001 : this.diagonal ? 0.04 : B.bottomFade);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     }
@@ -378,7 +434,7 @@ export class WaterField {
     const P = (k: keyof Props) => (typeof props[k] === "number" ? props[k] : null);
     // pointer -> drops along its smoothed path
     const p = this.ptr,
-      inside = !!p.in && p.cx >= pr.left && p.cx <= pr.right && p.cy >= pr.top && p.cy <= pr.bottom;
+      inside = !!p.in && p.cx >= pr.left && p.cx <= pr.right && p.cy >= pr.top && p.cy <= pr.bottom && (!this.gate || this.gate(p.cx, p.cy));
     const ks = lw / Math.max(1, pr.width),
       lx = (p.cx - pr.left) * ks,
       ly = (p.cy - pr.top) * ks;
@@ -471,7 +527,7 @@ export class WaterField {
       this.dirty = false;
       return;
     }
-    if (this.under) this.under(gl);
+    if (this.under) this.under(gl, props, reduce);
     const L = this.P.live!,
       u = L.u;
     gl.useProgram(L.p);
@@ -485,7 +541,7 @@ export class WaterField {
     const a = (C.bake.glassAngle * Math.PI) / 180;
     gl.uniform1f(u.uBandOn, bandOn && this.glassTex ? 1 : 0);
     gl.uniform1f(u.uBandW, this.bandW);
-    gl.uniform1f(u.uBandA, P("bandOpacity") ?? B.opacity);
+    gl.uniform1f(u.uBandA, (P("bandOpacity") ?? B.opacity) * this.bandK);
     gl.uniform1f(u.uT, this.t);
     gl.uniform1f(u.uLensPhase, this.lensPhase);
     gl.uniform1f(u.uPitch, B.pitch);
@@ -501,7 +557,13 @@ export class WaterField {
     gl.uniform1f(u.uFlowScale, B.flowScale);
     gl.uniform1f(u.uRefract, B.refract);
     gl.uniform1f(u.uChroma, P("bandChroma") ?? B.chroma);
-    gl.uniform1f(u.uBandMode, this.diagonal ? 1 : 0);
+    gl.uniform1f(u.uBandMode, this.aware ? 2 : this.diagonal ? 1 : 0);
+    if (this.aware && this.mask) {
+      gl.activeTexture(gl.TEXTURE3);
+      gl.bindTexture(gl.TEXTURE_2D, this.mask);
+      gl.uniform1i(u.uMask, 3);
+      gl.uniform2f(u.uPage, this.scr || 0, this.pageH);
+    }
     gl.uniform1f(u.uBandHalf, this.bandHalf || 1);
     gl.uniform3fv(u.uPal0, colors.pal[0]);
     gl.uniform3fv(u.uPal1, colors.pal[1]);
@@ -562,7 +624,10 @@ export class WaterField {
     this.S.fb.forEach((f) => f && gl.deleteFramebuffer(f));
     if (this.glassTex) gl.deleteTexture(this.glassTex);
     if (this.glassFb) gl.deleteFramebuffer(this.glassFb);
+    if (this.mask) gl.deleteTexture(this.mask);
     Object.values(this.P).forEach((P) => P && gl.deleteProgram(P.p));
+    this.extra.forEach((P) => gl.deleteProgram(P.p));
+    this.extra = [];
     if (this.buf) gl.deleteBuffer(this.buf);
     loseContext(gl);
     this.gl = null;

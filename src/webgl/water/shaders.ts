@@ -1,4 +1,7 @@
-// GENERATED VERBATIM from reference/Hero-v2.dc.html lines 546-705 (only `export` added). Do not edit or retune.
+// GENERATED VERBATIM from reference/Motion-v3.dc.html lines 798-1017 (only `export` added). Do not edit or retune.
+// That covers the canvas's programs (reference/Hero-v2.dc.html lines 546-705, W_LIVE since given the About band mode)
+// and the Motion draft's own (W_PANEL_VS, W_PANEL_FS, W_PORT_FS, W_SHADE_FS, W_FLAT_VS, W_WAY, W_TRAIL); the draft
+// drops W_WORKS.
 
 export const W_VS = 'attribute vec2 p; varying vec2 vUv; void main(){ vUv = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }';
 const W_PREC = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n';
@@ -89,26 +92,78 @@ void main(){
   vec3 a = vec3(r.a, g.a, b.a); float A = max(a.r, max(a.g, a.b));
   gl_FragColor = vec4(vec3(r.r, g.g, b.b) + uBg * (A - a), A);
 }`;
-// What I do pictures through the water (fine pointers): each picture is drawn at its cell, cover-fitted, sampled at
-// the refracted point but kept inside its own cell (straight edges), with teal shade / white light on the slopes.
-export const W_WORKS = W_PREC + `varying vec2 vUv;
+// What I do pictures (fine pointers): each one is a plain rectangle, cover-fitted and read through the water, so ripples
+// run over it, with a soft shadow on its sheet.
+export const W_PANEL_VS = `attribute vec2 a; uniform vec4 uR; uniform vec2 uCss; varying vec2 vQ;
+void main(){ vQ = a; vec2 c = uR.xy + a * uR.zw; gl_Position = vec4(c.x / uCss.x * 2.0 - 1.0, 1.0 - c.y / uCss.y * 2.0, 0.0, 1.0); }`;
+export const W_PANEL_FS = W_PREC + `varying vec2 vQ;
 ${W_SURF}
-uniform sampler2D uI0, uI1, uI2, uI3; uniform vec4 uR[4]; uniform vec4 uC[4]; uniform float uA[4];
-uniform float uWRefract, uShadeK; uniform vec3 uTint;
-vec4 tex(int i, vec2 uv){ if (i == 0) return texture2D(uI0, uv); if (i == 1) return texture2D(uI1, uv); if (i == 2) return texture2D(uI2, uv); return texture2D(uI3, uv); }
+uniform sampler2D uI; uniform vec4 uR, uC; uniform vec4 uClip; uniform float uA, uWRefract, uShadeK; uniform vec3 uTint;
 void main(){
-  vec2 p = gl_FragCoord.xy / uDpr; vec4 o = vec4(0.0);
-  for (int i = 0; i < 4; i++){
-    vec4 R = uR[i]; if (uA[i] <= 0.0) continue;
-    vec2 l = (p - R.xy) / R.zw; if (l.x < 0.0 || l.y < 0.0 || l.x > 1.0 || l.y > 1.0) continue;
-    vec2 s = slope(p), q = clamp(l + s * uWRefract / R.zw, 0.002, 0.998);
-    vec2 uv = uC[i].zw + vec2(q.x, 1.0 - q.y) * uC[i].xy;
-    vec3 c = tex(i, uv).rgb; float lit = dot(s, vec2(0.6, 0.8)) * uShadeK;
-    c = mix(c, uTint, clamp(lit, 0.0, 0.3)); c = mix(c, vec3(1.0), clamp(-lit, 0.0, 0.3) * 0.6);
-    o = vec4(c, 1.0) * uA[i];
-  }
-  gl_FragColor = o;
+  vec2 p = gl_FragCoord.xy / uDpr; if (p.x < uClip.x || p.y < uClip.y || p.x > uClip.z || p.y > uClip.w) discard;
+  vec2 s = slope(p), q = clamp(vQ + vec2(s.x, -s.y) * uWRefract / uR.zw, 0.002, 0.998);
+  vec3 c = texture2D(uI, uC.zw + q * uC.xy).rgb; float lit = dot(s, vec2(0.6, 0.8)) * uShadeK;
+  c = mix(c, uTint, clamp(lit, 0.0, 0.3)); c = mix(c, vec3(1.0), clamp(-lit, 0.0, 0.3) * 0.6);
+  gl_FragColor = vec4(c, 1.0) * uA;
 }`;
+// the hero's opening picture: the same, drawn over the whole canvas
+export const W_PORT_FS = W_PANEL_FS.replace('varying vec2 vQ;', 'varying vec2 vUv; uniform float uCh;').replace('  vec2 s = slope(p), q', '  vec2 vQ = vec2((p.x - uR.x) / uR.z, (uCh - p.y - uR.y) / uR.w), s = slope(p), q');
+// Its shadow on the sheet: a thin contact edge and a low, wide fall-off, lit from above.
+export const W_SHADE_FS = W_PREC + `uniform vec2 uCss; uniform vec4 uBox, uClip; uniform float uDpr, uAmt, uK; uniform vec3 uInk;
+float ph(float x){ float t = 1.0 / (1.0 + 0.47047 * abs(x) * 0.70711), e = 1.0 - t * (0.3480242 + t * (-0.0958798 + t * 0.7478556)) * exp(-x * x * 0.5); return x < 0.0 ? 0.5 - 0.5 * e : 0.5 + 0.5 * e; }
+float box(vec2 p, float dy, float in_, float sg){ p.y -= dy; vec2 a = uBox.xy + in_, b = uBox.zw - in_; return (ph((p.x - a.x) / sg) - ph((p.x - b.x) / sg)) * (ph((p.y - a.y) / sg) - ph((p.y - b.y) / sg)); }
+void main(){
+  vec2 p = gl_FragCoord.xy / uDpr; if (p.x < uClip.x || p.y < uClip.y || p.x > uClip.z || p.y > uClip.w) discard; p.y = uCss.y - p.y;
+  float a = box(p, 3.0 * uK, 0.0, 5.0 * uK) * 0.12 + box(p, 18.0 * uK, 10.0 * uK, 24.0 * uK) * 0.24;
+  gl_FragColor = vec4(uInk, 1.0) * a * uAmt;
+}`;
+export const W_FLAT_VS = `attribute vec2 a; void main(){ gl_Position = vec4(a * 2.0 - 1.0, 0.0, 1.0); }`;
+// Experience, desktop: the night water and the path of light on it. The path is a chain of short pieces in screen px;
+// distance to it gives a crisp line and its glow, both read through the water, so ripples bend the light itself.
+export const W_WAY = W_PREC + `varying vec2 vUv;
+${W_SURF}
+uniform vec3 uPt[97]; uniform float uN, uS, uZ, uR, uTm, uFar; uniform vec2 uH, uCam;
+float hs(vec2 p){ p = fract(p * vec2(443.897, 441.423)); p += dot(p, p.yx + 19.19); return fract((p.x + p.y) * p.x); }
+float ns(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hs(i), hs(i + vec2(1.0, 0.0)), f.x), mix(hs(i + vec2(0.0, 1.0)), hs(i + vec2(1.0)), f.x), f.y); }
+void main(){
+  vec2 p0 = gl_FragCoord.xy / uDpr, s = slope(p0), p = p0 + s * 18.0;
+  float best = 1e9, bl = 1e9, at = 0.0, al = 0.0;
+  //LOOP
+  for (int i = 0; i < 96; i++){
+    if (float(i) >= uN) break;
+    vec2 a = uPt[i].xy, b = uPt[i + 1].xy, ab = b - a, pa = p - a; float h = clamp(dot(pa, ab) / max(dot(ab, ab), 1e-4), 0.0, 1.0);
+    vec2 d = pa - ab * h; float dd = dot(d, d); if (dd < best){ best = dd; at = mix(uPt[i].z, uPt[i + 1].z, h); }
+    // the lit part on its own, cut off at the light, so its glow rounds the tip without a seam
+    float hs1 = (uS - uPt[i].z) / max(uPt[i + 1].z - uPt[i].z, 1e-3);
+    if (hs1 > 0.0){ float g = min(h, hs1); d = pa - ab * g; dd = dot(d, d); if (dd < bl){ bl = dd; al = mix(uPt[i].z, uPt[i + 1].z, g); } }
+  }
+  //END
+  best = sqrt(best); bl = sqrt(bl);
+  vec2 hd = uH - p0; float hl = length(hd);
+  // night: forest into deep teal, drifting slowly with the camera
+  vec2 w = (p0 + vec2(uCam.x, -uCam.y) * 0.35) / 620.0; float n = ns(w + vec2(uTm * 0.02, 0.0)) * 0.6 + ns(w * 2.3 - uTm * 0.015) * 0.4;
+  vec3 col = mix(vec3(0.055, 0.135, 0.125), vec3(0.039, 0.235, 0.255), smoothstep(0.3, 0.85, n) * 0.75);
+  // the light pools on the water around the square
+  col += (vec3(0.040, 0.215, 0.225) * exp(-hl / 260.0) + vec3(0.33, 0.155, 0.105) * exp(-hl / 74.0) * 0.8) * 0.45;
+  // ripples catch it on the side that faces it
+  float face = dot(s, normalize(hd + 1e-3)); col += (vec3(0.94, 0.66, 0.57) * exp(-hl / 330.0) * 0.6 + vec3(0.45, 0.72, 0.72) * 0.14) * max(face, 0.0) * 1.2; col *= 1.0 - clamp(-face, 0.0, 0.35) * 0.7;
+  // the path: faint ahead, lit behind, hottest close to the light
+  float px = 1.0 / uDpr, wd = mix(1.0, 1.35, uFar), behind = uS - at, lit = smoothstep(-6.0, 6.0, behind), hot = exp(-hl / 300.0) * (1.0 - uFar * 0.4);
+  vec3 lc = mix(vec3(0.835, 0.910, 0.902), vec3(0.941, 0.655, 0.573), clamp(hot + uFar * 0.35, 0.0, 1.0));
+  float line = 1.0 - smoothstep(wd - px, wd + px, best);
+  // a slow pulse runs up the lit part, so the finished route stays alive
+  float pulse = pow(0.5 + 0.5 * sin(al * 0.006 - uTm * 1.6), 12.0) * 0.18;
+  col += lc * (exp(-bl / 6.0) * (0.20 + 0.14 * hot + pulse) + exp(-bl / 30.0) * (0.055 + 0.06 * hot));
+  vec3 night = mix(col, mix(vec3(0.835, 0.910, 0.902), lc, lit), line * mix(0.22, 0.82, lit));
+  // paper, until the dark reaches it: a feathered edge that the water pushes about
+  float wob = (ns(p0 / 130.0 + uTm * 0.2) - 0.5) * 90.0 + surface(p0) * 6.0, m = 1.0 - smoothstep(uR - 150.0, uR, hl + wob); if (uR < 1.0) m = 0.0;
+  vec3 paper = mix(vec3(0.996, 0.996, 0.984), vec3(0.067, 0.078, 0.071), line * mix(0.16, 0.85, lit));
+  col = mix(paper, night, m); col += (hs(gl_FragCoord.xy + fract(uTm)) - 0.5) / 170.0;
+  gl_FragColor = vec4(col, 1.0);
+}`;
+// The same water for phones and tablets, where the path is one straight line down the margin.
+export const W_TRAIL = W_WAY.replace('uniform vec3 uPt[97];', 'uniform vec3 uLn;').replace(/\/\/LOOP[\s\S]*\/\/END/, `float dn = clamp(uLn.y - p.y, 0.0, uLn.z), dl = clamp(uLn.y - p.y, 0.0, max(uS, 0.001));   // uLn: x, top, length
+  vec2 d0 = p - vec2(uLn.x, uLn.y - dn), d1 = p - vec2(uLn.x, uLn.y - dl); best = dot(d0, d0); at = dn; bl = dot(d1, d1); al = dl;`);
 // Live pass, every frame. All positions in CSS px, y up. Draws the band (left) and the water shading over the
 // whole section, premultiplied, transparent where nothing is happening.
 export const W_LIVE = W_PREC + `varying vec2 vUv;
@@ -116,9 +171,11 @@ ${W_SURF}
 uniform sampler2D uGlass; uniform float uShadeK, uShadeMax; uniform vec3 uTint;
 uniform float uBandOn, uBandW, uBandA, uT, uLensPhase, uPitch, uLensSmooth, uLensAmt, uSweep, uSweepGain, uCurGain, uCurR, uFlowAmt, uFlowScale, uRefract, uChroma;
 uniform vec2 uLensDir; uniform vec3 uCur; uniform vec3 uPal0, uPal1, uPal2; uniform float uBandMode, uBandHalf;
-uniform vec4 uRev; uniform float uRevWob; uniform vec3 uPaper;
+uniform vec4 uRev; uniform float uRevWob; uniform vec3 uPaper; uniform sampler2D uMask; uniform vec2 uPage;
 vec3 palette(float l){ return l < 0.5 ? mix(uPal0, uPal1, l * 2.0) : mix(uPal1, uPal2, (l - 0.5) * 2.0); }
-vec4 glassAt(vec2 q){ return texture2D(uGlass, clamp(q / vec2(uBandW, uCss.y), 0.0, 1.0)); }   // clamped: distortion never opens holes at the edges
+vec4 glassAt(vec2 q){
+  if (uBandMode > 1.5){ float y = uPage.x + uCss.y - q.y, m = abs(mod(y, 2.0 * uCss.y) - uCss.y); return texture2D(uGlass, clamp(vec2(q.x / uBandW, m / uCss.y), 0.0, 1.0)); }   // laid on the page, mirrored from screen to screen
+  return texture2D(uGlass, clamp(q / vec2(uBandW, uCss.y), 0.0, 1.0)); }   // clamped: distortion never opens holes at the edges
 void main(){
   vec2 p = gl_FragCoord.xy / uDpr;
   vec2 s = slope(p);
@@ -142,7 +199,13 @@ void main(){
     vec3 rgb = vec3(palette(clamp(lum.r, 0.0, 1.0)).r, palette(clamp(lum.g, 0.0, 1.0)).g, palette(clamp(lum.b, 0.0, 1.0)).b) * a;
     rgb *= 1.0 + clamp(dot(s, vec2(0.6, 0.8)) * 1.6, -0.3, 0.0);
     band = vec4(min(rgb, vec3(a)), a) * uBandA;
-    if (uBandMode > 0.5){
+    if (uBandMode > 1.5){
+      // aware: read the pools through the same moving glass as the picture, then let its waves eat into their edges,
+      // so the outline belongs to the water: bright crests reach out, dark troughs draw back
+      vec2 mp = mix(p, q, 1.6); float py = uPage.x + uCss.y - mp.y, open = texture2D(uMask, vec2(mp.x / uCss.x, py / uPage.y)).r;
+      float wv = lum.g - 0.5, ed = clamp(open + wv * 1.1 * open * (1.0 - open) * 4.0 * 0.5, 0.0, 1.0); ed = smoothstep(0.02, 0.98, ed);
+      band *= min(mix(0.10 * smoothstep(0.0, 170.0, uPage.y - py), mix(1.7, 2.0, smoothstep(480.0, 1100.0, uCss.x)), ed), 0.9 / max(band.a, 1e-3));
+    } else if (uBandMode > 0.5){
       // corner: the band spreads from the bottom-left corner along the diagonal and fades out before a third of the
       // way across, reaching a third of the width and a third of the height, mirroring the teal bloom top-right
       float r = length(p / (uCss * uBandHalf));

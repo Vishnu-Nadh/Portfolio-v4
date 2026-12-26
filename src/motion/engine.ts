@@ -1,5 +1,5 @@
 import type Lenis from "lenis";
-import { WATER_CFG } from "@/config";
+import { STAGE, WATER_CFG } from "@/config";
 
 // The page's single motion scheduler, ported from the reference canvas's Component (componentDidMount loop,
 // tw/runTweens, EZ, goTo). One requestAnimationFrame drives Lenis, the tween runner and every registered callback;
@@ -18,13 +18,51 @@ type Ease = (t: number) => number;
 
 export const c01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
+/** The opening picture's box in #top while the hero's full stop opens: left, top, width, height, and its image scale. */
+export type PortalRect = [number, number, number, number, number];
+
+/**
+ * One What I do picture on the pinned stage, in screen px: its box, its image scale, where its word sits (ox, oy) and
+ * how far it has settled into its sheet (amt: its shadow). vis: drawn this frame.
+ */
+export type WhatGeo = { vis: boolean; left: number; top: number; w: number; h: number; z: number; ox: number; oy: number; amt: number };
+
+/**
+ * Experience's light (motion/way.ts writes it, the Experience water draws it). on: the pinned route is drawn; pts the
+ * route in world px [x, y, distance, spacing]; cam [x, y, zoom]; s how far the light has come; hp the light on screen;
+ * R the night's reach from it; far the pull-back, 0..1. v counts changes. light: the water draws it (else the SVG
+ * route shows); drop: the water's drop, while it runs. trail: phones and tablets, the straight line (x, top, length)
+ * down the margin; the water's canvas rides with the page (cam[1]) and is ch tall (written by the water).
+ */
+export type WayState = {
+  on: boolean;
+  pinned: boolean;
+  trail: boolean;
+  line: [number, number, number] | null;
+  ch: number;
+  pts: number[][];
+  cam: [number, number, number] | null;
+  s: number;
+  hp: [number, number];
+  R: number;
+  far: number;
+  W: number;
+  V: number;
+  v: number;
+  light: boolean;
+  drop: ((x: number, y: number, radius: number, strength: number) => void) | null;
+};
+
 type Tween = { t: number; dur: number; ease: Ease; fn?: (v: number) => void; done?: () => void };
 type FrameFn = (dt: number, now: number) => void;
 
 /** Callback order inside a frame, as in the reference loop (lenis, tweens, then these). */
 export const ORDER = {
-  what: 10,
+  stage: 5,
+  impact: 10,
   work: 20,
+  about: 22,
+  tide: 23,
   washClock: 25,
   water: 30,
   grad: 40,
@@ -74,6 +112,43 @@ export class MotionEngine {
   whenRevealed(): Promise<void> {
     return this.revDone ? Promise.resolve() : new Promise((r) => this.revWait.push(r));
   }
+  /**
+   * The scroll stages' shared state (Motion draft), read by the header, the cursor and the WebGL islands.
+   * hero: the full stop opening, p 0..1; gone once the hero is scrolled past (its water and wash stop drawing); rc the
+   * opening picture's box and dd the statement's own movement, for the hero water's portal. what: the sheet at rest,
+   * -1 while a picture fills the screen; geo and clip (each picture and the part of the screen its sheet shows) for
+   * the pictures' water, pv counting the stage's moves, gd asking the stage to place again. impact: live while its
+   * squares hold the screen. way: Experience's light (WayState). night: how dark Experience is, 0..1.
+   */
+  stage = {
+    hero: { live: false, p: 0, gone: false, rc: null as PortalRect | null, dd: [0, 0] as [number, number], vw: 1, vh: 1 },
+    what: { pinned: false, at: -1, geo: [] as (WhatGeo | undefined)[], clip: [] as number[][], pv: 0, gd: true },
+    impact: { live: false },
+    way: { on: false, pinned: false, trail: false, line: null, ch: 0, pts: [], cam: null, s: 0, hp: [0, 0], R: 0, far: 0, W: 1, V: 1, v: 0, light: false, drop: null } as WayState,
+    night: 0,
+  };
+
+  /**
+   * The height of the sticky stages (100svh), from a hidden probe: a phone's address bar sliding away never changes
+   * it. Cached until svReset() (the resize handler calls it).
+   */
+  sv(): number {
+    let p = this.svProbe;
+    if (!p) {
+      p = this.svProbe = document.createElement("div");
+      p.setAttribute("aria-hidden", "true");
+      p.style.cssText = "position:fixed;left:0;top:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none";
+      document.body.appendChild(p);
+      this.svH = 0;
+    }
+    return this.svH || (this.svH = p.offsetHeight || window.innerHeight);
+  }
+  svReset() {
+    this.svH = 0;
+  }
+  private svProbe: HTMLDivElement | null = null;
+  private svH = 0;
+
   /** Shared UI state other parts read (the header stays shown while the menu is open). */
   menuOpen = false;
   /** The hero entry state (the wash shader reads intro; the GL name waits for the entry to finish). */
@@ -186,6 +261,9 @@ export class MotionEngine {
       this.lenis = null;
     }
     this.tws = [];
+    if (this.svProbe) this.svProbe.remove();
+    this.svProbe = null;
+    this.svH = 0;
   }
 
   /** Scroll to y (page px): Lenis when it runs, else native (smooth unless reduced motion). */
@@ -207,6 +285,12 @@ export class MotionEngine {
           : el;
       y = t.getBoundingClientRect().top + window.scrollY;
     }
+    // into the held stages: What I do just after its first picture has settled
+    if (el.id === "what" && this.stage.what.pinned) y += (STAGE.C + 0.1) * window.innerHeight;
+    // Impact once its single block has begun to divide
+    if (el.id === "impact" && this.stage.impact.live) y += 0.3 * window.innerHeight;
+    // Experience as its first role is lit
+    if (el.id === "work" && this.stage.way.pinned) y += 0.98 * this.sv();
     y = Math.max(0, Math.round(y));
     this.scrollTo(y, 1.2, true);
     if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
