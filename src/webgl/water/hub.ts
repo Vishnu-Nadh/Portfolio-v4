@@ -3,8 +3,8 @@ import { wHex } from "@/lib/color";
 import { ORDER, type MotionEngine } from "@/motion/engine";
 import type { WaterColors, WaterField } from "./WaterField";
 
-// Port of the reference's initWater + renderWater, shared by every live WaterField (hero, Experience band, What I do
-// pictures): one set of page pointer listeners, one frame callback, one idle clock (30fps after 20s without pointer
+// Port of the reference's initWater + renderWater, shared by every live WaterField (hero, What I do pictures,
+// Experience, About): one set of page pointer listeners, one frame callback, one idle clock (30fps after 20s without pointer
 // input). Fields join while their island is mounted and leave when it unmounts; the listeners go with the last one.
 
 type After = () => void;
@@ -178,4 +178,3 @@ export function waterHub(m: MotionEngine): WaterHub {
   if (!h) hubs.set(m, (h = new WaterHub(m)));
   return h;
 }
-export type { WaterHub };

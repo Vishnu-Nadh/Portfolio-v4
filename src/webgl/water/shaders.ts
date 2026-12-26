@@ -1,6 +1,7 @@
-// GENERATED VERBATIM from reference/Hero-v2.dc.html lines 546-705 (only `export` added). Do not edit or retune.
-// The Motion draft's programs (W_PANEL_VS, W_PANEL_FS, W_PORT_FS, W_SHADE_FS, W_FLAT_VS, W_WAY, W_TRAIL) are copied
-// verbatim from reference/Motion-v3.dc.html lines 887-958, the same way; the draft drops W_WORKS.
+// GENERATED VERBATIM from reference/Motion-v3.dc.html lines 798-1017 (only `export` added). Do not edit or retune.
+// That covers the canvas's programs (reference/Hero-v2.dc.html lines 546-705, W_LIVE since given the About band mode)
+// and the Motion draft's own (W_PANEL_VS, W_PANEL_FS, W_PORT_FS, W_SHADE_FS, W_FLAT_VS, W_WAY, W_TRAIL); the draft
+// drops W_WORKS.
 
 export const W_VS = 'attribute vec2 p; varying vec2 vUv; void main(){ vUv = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }';
 const W_PREC = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n';

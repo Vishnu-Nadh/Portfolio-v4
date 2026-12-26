@@ -1,5 +1,6 @@
 // Tuning in one place (docs/design-guide.md: "config.ts mirroring the canvas's WATER_CFG"). Values are copied verbatim
-// from reference/Hero-v2.dc.html; do not retune here without the owner.
+// from reference/Motion-v3.dc.html (the motion draft, which keeps the canvas's values and adds its own); do not retune
+// here without the owner.
 
 /** The widest layout (px); past it the content is centred (styles/tokens.css --content-max). Owner's change, 2026-12-11. */
 export const CONTENT_MAX = 1600;

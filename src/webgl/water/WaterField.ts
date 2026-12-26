@@ -3,7 +3,7 @@ import type { RevealRim } from "@/motion/engine";
 import { finishProgram, fullTriangle, loseContext, startProgram, startShader, wBayer16, whenLinked, type GL, type Program, type Uniforms } from "../core/gl";
 import { W_DOMTEXT, W_GLASS, W_LIVE, W_SIM_DROP, W_SIM_UPD, W_VS } from "./shaders";
 
-// Port of the reference's WaterField (Hero-v2.dc.html, class WaterField): a height-field ripple sim on two half-float
+// Port of the reference's WaterField (Motion-v3.dc.html, class WaterField): a height-field ripple sim on two half-float
 // targets, press rings, the opening reveal's rim, and the Experience band baked from a photo into ribbed glass. One
 // WebGL context per field. Logic, constants and draw order are the reference's; only types were added.
 

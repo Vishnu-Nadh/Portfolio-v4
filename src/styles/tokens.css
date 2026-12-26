@@ -4,14 +4,12 @@
   /* colour */
   --paper: #FEFEFB;
   --paper-2: #FBFAF3;
-  --white: #FFFFFF;
   --ink: #111412;
   --ink-2: #3A403C;
   --teal: #0F6F74;
   --deep: #0A4A50;
   --forest: #142E2A;
   --teal-2: #2E8A87;
-  --stone: #E6E3D6;
   --pale: #D5E8E6;
   --water-3: #CFE3E0;
   --coral: #E08A73;
@@ -23,10 +21,7 @@
   --blush: #E8C6BC;
 
   /* translucent tones used by the canvas */
-  --ink-a06: rgba(17, 20, 18, .06);      /* picture box while loading */
   --ink-a26: rgba(17, 20, 18, .26);      /* badge outline */
-  --ink-a30: rgba(17, 20, 18, .3);       /* badge outline on stone */
-  --paper-2-a40: rgba(251, 250, 243, .4); /* badge outline on dark cells */
   --teal-a0: rgba(15, 111, 116, 0);      /* bloom falloff */
   --scrim: rgba(17, 20, 18, .28);        /* page under the menu */
   --bar-light: rgba(254, 254, 251, .9);  /* frosted header bar on paper */
@@ -60,7 +55,6 @@
   --font-sans: var(--font-neue), "Neue Montreal", Arial, sans-serif;
   --font-accent: var(--font-rox), "Roxborough CF", Georgia, serif;
   --t-display: clamp(40px, calc(1rem + 6vw - 8px), 104px);
-  --t-head: clamp(30px, calc(1rem + 2.4vw), 52px);
   --t-lead: clamp(20px, calc(1.1rem + .55vw), 26px);
   --t-sub: calc(var(--t-lead) - 4px);
   --t-copy: calc(var(--t-lead) - 8px);

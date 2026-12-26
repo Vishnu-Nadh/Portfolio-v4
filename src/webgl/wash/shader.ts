@@ -1,4 +1,4 @@
-// GENERATED VERBATIM from reference/Hero-v2.dc.html lines 481-524 (only `export` added). Do not edit or retune.
+// GENERATED VERBATIM from reference/Motion-v3.dc.html lines 733-776 (only `export` added). Do not edit or retune.
 // One change, by docs/motion-update.md 2.1: uFade and uZoom thin out and enlarge the wash as the hero's full stop opens
 // (the Motion draft does this to its own wash canvas with CSS opacity and scale). Both must be set on every draw.
 

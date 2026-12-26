@@ -1,4 +1,4 @@
-// All copy, roles, disciplines, figures and links, as written on the reference canvas (reference/Hero-v2.dc.html).
+// All copy, roles, disciplines, figures and links, as written on the reference (reference/Motion-v3.dc.html).
 // Components read from here, so copy edits never touch layout.
 
 type Link = { label: string; href: string; external?: boolean };
