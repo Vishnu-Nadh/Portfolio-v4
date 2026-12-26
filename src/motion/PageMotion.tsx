@@ -8,7 +8,7 @@ import { Impact } from "./impact";
 import { openingReveal } from "./opening";
 import { Reveals } from "./reveal";
 import { Stage } from "./stage";
-import { aboutUnderline, CoverParallax } from "./sections";
+import { aboutLead, aboutUnderline, CoverParallax } from "./sections";
 import { Way } from "./way";
 
 /** document.fonts.load for a family list held in a CSS variable (next/font's generated names). */
@@ -73,6 +73,7 @@ export default function PageMotion() {
     if (work) offs.push(work.init());
     offs.push(covers.init());
     offs.push(aboutUnderline(m));
+    offs.push(aboutLead(m));
     // the held stages reveal their own text: What I do its sheets, Impact its heading and each figure in turn
     const held = window.matchMedia(STAGE_PINNED).matches;
     rv.init(

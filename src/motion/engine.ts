@@ -61,6 +61,7 @@ export const ORDER = {
   stage: 5,
   impact: 10,
   work: 20,
+  about: 22,
   washClock: 25,
   water: 30,
   grad: 40,

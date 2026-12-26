@@ -32,15 +32,20 @@ class WaterHub {
       fine = window.matchMedia(FINE_POINTER).matches,
       wide = window.innerWidth >= C.band.minWidth;
     const w = f.cv.clientWidth || 0;
-    // phones and tablets with reduced motion: the band fills Experience (otherwise its light runs there, draft wSize)
-    const xpFull = window.innerWidth < 1024 && this.m.reduce && !!f.cv.closest(".xp");
-    f.diagonal = f.cv.getAttribute("data-water-band") === "corner";
-    f.bandEnabled = (xpFull || (fine && wide)) && f.cv.getAttribute("data-water-band") !== "none";
+    // the pale ribbed water, filling its section (draft wSize): any canvas with data-water-band="full" gets it, and
+    // Experience on phones and tablets with reduced motion (otherwise its light runs there). "aware" is the same, but in
+    // pools placed by the section (About, measureAbout), at its own DPR cap
+    const kind = f.cv.getAttribute("data-water-band");
+    f.aware = kind === "aware";
+    if (f.aware) f.cap = window.innerWidth < 1024 ? 1.5 : 1;
+    const full = f.aware || kind === "full" || (window.innerWidth < 1024 && this.m.reduce && !!f.cv.closest(".xp"));
+    f.diagonal = kind === "corner";
+    f.bandEnabled = (full || (fine && wide)) && kind !== "none";
     // past CONTENT_MAX the band keeps its edge where it falls on the centred content (40vw of the widest layout,
     // plus the extra side margin)
     const vw = window.innerWidth,
       bandVw = (Math.min(vw, CONTENT_MAX) * C.band.widthVw) / 100 + Math.max(0, (vw - CONTENT_MAX) / 2);
-    f.bandW = xpFull ? w : f.diagonal ? w * C.band.cornerSpread * 1.15 : Math.min(bandVw, w);
+    f.bandW = full ? w : f.diagonal ? w * C.band.cornerSpread * 1.15 : Math.min(bandVw, w);
     f.bandHalf = C.band.cornerSpread;
     f.resize();
   }
@@ -161,7 +166,7 @@ class WaterHub {
     const reduce = this.m.reduce,
       gone = this.m.stage.hero.gone ? this.hero() : null; // scrolled past the hero: its water and wash stop drawing
     this.WF.forEach((f) => {
-      if (f.vis && f !== gone && (f.fixed || f.cv.offsetParent !== null)) f.frame(d, PROPS, this.col, reduce);
+      if (f.vis && f !== gone && (f.fixed || f.cv.offsetParent !== null)) f.frame(d, PROPS, this.col, reduce || !!(f.still && f.still()));
     });
     this.after.forEach((fn) => fn());
   }

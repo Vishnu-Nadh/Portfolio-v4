@@ -108,3 +108,62 @@ export function aboutUnderline(m: MotionEngine): Cleanup {
   const io = onceInView(uls, on, "0px 0px -12% 0px");
   return () => io.disconnect();
 }
+
+/**
+ * The statement fills, word by word, with the scroll (draft initLead, updLead); once it has been read, its two ideas
+ * get their marker stroke (.is-read). With reduced motion it simply stands, marked.
+ */
+export function aboutLead(m: MotionEngine): Cleanup {
+  const el = document.querySelector<HTMLElement>("[data-ab-lead]");
+  if (!el || m.reduce) return () => {};
+  const orig = Array.from(el.childNodes).map((n) => n.cloneNode(true)),
+    W: HTMLElement[] = [],
+    o: string[] = [];
+  let rd = false;
+  const walk = (n: Node) =>
+    Array.from(n.childNodes).forEach((c) => {
+      if (c.nodeType === 3) {
+        const f = document.createDocumentFragment();
+        (c.textContent ?? "").split(/(\s+)/).forEach((w) => {
+          if (!w) return;
+          if (/^\s+$/.test(w)) {
+            f.appendChild(document.createTextNode(" "));
+            return;
+          }
+          const s = document.createElement("span");
+          s.textContent = w;
+          s.style.cssText = "display:inline-block;opacity:.16";
+          f.appendChild(s);
+          W.push(s);
+        });
+        (c as ChildNode).replaceWith(f);
+      } else walk(c);
+    });
+  walk(el);
+  const off = m.add(() => {
+    const b = el.getBoundingClientRect(),
+      vh = m.sv();
+    if (b.top > vh * 1.1 || b.bottom < -vh * 0.2) return;
+    const p = c01((vh * 0.82 - b.top) / (b.height + vh * 0.42)),
+      n = W.length,
+      r = p > 0.97;
+    if (r !== rd) {
+      rd = r;
+      el.classList.toggle("is-read", r);
+    }
+    W.forEach((w, i) => {
+      const v = c01(p * (n + 3) - i),
+        s = (0.16 + 0.84 * c01(v / 2.2 + (v >= 1 ? 0.6 : 0))).toFixed(2);
+      if (o[i] !== s) {
+        o[i] = s;
+        w.style.opacity = s;
+        w.style.transform = v >= 1 ? "" : "translateY(" + (10 * (1 - v)).toFixed(1) + "%)";
+      }
+    });
+  }, ORDER.about);
+  return () => {
+    off();
+    el.classList.remove("is-read");
+    el.replaceChildren(...orig);
+  };
+}

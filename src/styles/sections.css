@@ -283,10 +283,13 @@
 .xp.is-trail.is-night .wd-tools { color: var(--pale); }
 
 /* ---------- About ----------
-   On paper: the statement, the two paragraphs in the right half, then three lists side by side. */
+   On paper: the statement (it fills with the scroll), the two paragraphs in the right half, then three lists side by
+   side; the pale ribbed water lies under it in pools (AboutWater). */
 .ab { position: relative; z-index: 1; background: var(--paper); color: var(--ink); letter-spacing: 0.01em; padding: var(--sec-y) var(--pad); }
 .ab > *:not(canvas) { position: relative; z-index: 1; }
-.ab-grad { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+/* the pale ribbed water, aware of the page: large pools in the corners and between the blocks of text, slipping under
+   some of it (AboutWater measures them). The canvas is a screen tall and rides with the section. */
+.ab-water { position: absolute; left: 0; top: 0; width: 100%; height: calc(100vh + 240px); height: calc(100lvh + 240px); max-height: 100%; display: block; pointer-events: none; z-index: 0; will-change: transform; }
 .ab .vn-h2 { letter-spacing: -0.015em; color: var(--ink); }
 .ab-lead { max-width: 13.5em; margin: var(--sec-gap) 0 0; font-weight: 400; font-size: clamp(38px, 6.7vw, 124px); line-height: 1; letter-spacing: -0.035em; color: var(--ink); text-wrap: balance; }
 .ab-s { font-family: var(--font-accent); letter-spacing: -0.03em; }

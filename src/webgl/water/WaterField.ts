@@ -60,6 +60,14 @@ export class WaterField {
   // set by the owner (reference: wSize, initWorksWater, initHeroTextGL)
   bandEnabled = false;
   diagonal = false;
+  /** About (draft aware): the band lies on the page in pools, read from a mask the section builds (setMask). */
+  aware = false;
+  /** Its own DPR cap (draft f.cap); without it, WATER_CFG.dprCap. */
+  cap = 0;
+  mask: WebGLTexture | null = null;
+  /** The section's height in px (the mask spans it) and how far the canvas has ridden down it. */
+  pageH = 1;
+  scr = 0;
   bandW = 0;
   bandHalf = 1 / 3;
   fixed = false;
@@ -68,6 +76,8 @@ export class WaterField {
   gate: ((x: number, y: number) => boolean) | null = null;
   rev: RevealRim | null = null;
   pre: (() => boolean) | null = null;
+  /** While true, the field holds its last frame, as with reduced motion (About at rest). */
+  still: (() => boolean) | null = null;
   /**
    * Drawn first, opaque, before the live pass (the hero wash folded into this context, Experience's night water); the
    * live pass then blends over it.
@@ -191,12 +201,28 @@ export class WaterField {
     return ok ? f : null;
   }
 
+  /** How open each spot of the section is (0 paper, 1 water), first row at the top; H = the section's height in px. */
+  setMask(data: Uint8Array, w: number, h: number, H: number) {
+    if (!this.ok) return;
+    const gl = this.gl!;
+    if (this.mask) gl.deleteTexture(this.mask);
+    gl.activeTexture(gl.TEXTURE3);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    this.mask = this.tex(1, 1, gl.RGBA, gl.UNSIGNED_BYTE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, w, h, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, data);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+    this.pageH = H;
+    this.dirty = true;
+  }
+
   /** Size the canvas and the sim to the host; the band is baked again after (the caller debounces). */
   resize() {
     if (!this.ok) return;
     const gl = this.gl!;
     this.css = [Math.max(1, this.cv.clientWidth), Math.max(1, this.cv.clientHeight)];
-    this.dpr = Math.min(window.devicePixelRatio || 1, WATER_CFG.dprCap);
+    this.dpr = Math.min(window.devicePixelRatio || 1, this.cap || WATER_CFG.dprCap);
     this.cv.width = Math.round(this.css[0] * this.dpr);
     this.cv.height = Math.round(this.css[1] * this.dpr);
     const S = this.S;
@@ -258,7 +284,7 @@ export class WaterField {
     x.globalAlpha = B.alpha;
     x.drawImage(im, (bw - dw) / 2, 0, dw, bh);
     x.globalAlpha = 1;
-    if (!this.diagonal) {
+    if (!this.diagonal && !this.aware) {
       x.globalCompositeOperation = "destination-in";
       const g = x.createLinearGradient(0, 0, bw, 0);
       g.addColorStop(0, "rgba(0,0,0,0)");
@@ -314,7 +340,7 @@ export class WaterField {
       gl.uniform1f(P.u.uSmooth, B.glassSmooth);
       gl.uniform1f(P.u.uFrost, B.frost);
       gl.uniform1f(P.u.uAmount, B.glassAmount);
-      gl.uniform1f(P.u.uFoot, this.diagonal ? 0.04 : B.bottomFade);
+      gl.uniform1f(P.u.uFoot, this.aware ? 0.0001 : this.diagonal ? 0.04 : B.bottomFade);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     }
@@ -531,7 +557,13 @@ export class WaterField {
     gl.uniform1f(u.uFlowScale, B.flowScale);
     gl.uniform1f(u.uRefract, B.refract);
     gl.uniform1f(u.uChroma, P("bandChroma") ?? B.chroma);
-    gl.uniform1f(u.uBandMode, this.diagonal ? 1 : 0);
+    gl.uniform1f(u.uBandMode, this.aware ? 2 : this.diagonal ? 1 : 0);
+    if (this.aware && this.mask) {
+      gl.activeTexture(gl.TEXTURE3);
+      gl.bindTexture(gl.TEXTURE_2D, this.mask);
+      gl.uniform1i(u.uMask, 3);
+      gl.uniform2f(u.uPage, this.scr || 0, this.pageH);
+    }
     gl.uniform1f(u.uBandHalf, this.bandHalf || 1);
     gl.uniform3fv(u.uPal0, colors.pal[0]);
     gl.uniform3fv(u.uPal1, colors.pal[1]);
@@ -592,6 +624,7 @@ export class WaterField {
     this.S.fb.forEach((f) => f && gl.deleteFramebuffer(f));
     if (this.glassTex) gl.deleteTexture(this.glassTex);
     if (this.glassFb) gl.deleteFramebuffer(this.glassFb);
+    if (this.mask) gl.deleteTexture(this.mask);
     Object.values(this.P).forEach((P) => P && gl.deleteProgram(P.p));
     this.extra.forEach((P) => gl.deleteProgram(P.p));
     this.extra = [];

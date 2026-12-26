@@ -170,9 +170,11 @@ ${W_SURF}
 uniform sampler2D uGlass; uniform float uShadeK, uShadeMax; uniform vec3 uTint;
 uniform float uBandOn, uBandW, uBandA, uT, uLensPhase, uPitch, uLensSmooth, uLensAmt, uSweep, uSweepGain, uCurGain, uCurR, uFlowAmt, uFlowScale, uRefract, uChroma;
 uniform vec2 uLensDir; uniform vec3 uCur; uniform vec3 uPal0, uPal1, uPal2; uniform float uBandMode, uBandHalf;
-uniform vec4 uRev; uniform float uRevWob; uniform vec3 uPaper;
+uniform vec4 uRev; uniform float uRevWob; uniform vec3 uPaper; uniform sampler2D uMask; uniform vec2 uPage;
 vec3 palette(float l){ return l < 0.5 ? mix(uPal0, uPal1, l * 2.0) : mix(uPal1, uPal2, (l - 0.5) * 2.0); }
-vec4 glassAt(vec2 q){ return texture2D(uGlass, clamp(q / vec2(uBandW, uCss.y), 0.0, 1.0)); }   // clamped: distortion never opens holes at the edges
+vec4 glassAt(vec2 q){
+  if (uBandMode > 1.5){ float y = uPage.x + uCss.y - q.y, m = abs(mod(y, 2.0 * uCss.y) - uCss.y); return texture2D(uGlass, clamp(vec2(q.x / uBandW, m / uCss.y), 0.0, 1.0)); }   // laid on the page, mirrored from screen to screen
+  return texture2D(uGlass, clamp(q / vec2(uBandW, uCss.y), 0.0, 1.0)); }   // clamped: distortion never opens holes at the edges
 void main(){
   vec2 p = gl_FragCoord.xy / uDpr;
   vec2 s = slope(p);
@@ -196,7 +198,13 @@ void main(){
     vec3 rgb = vec3(palette(clamp(lum.r, 0.0, 1.0)).r, palette(clamp(lum.g, 0.0, 1.0)).g, palette(clamp(lum.b, 0.0, 1.0)).b) * a;
     rgb *= 1.0 + clamp(dot(s, vec2(0.6, 0.8)) * 1.6, -0.3, 0.0);
     band = vec4(min(rgb, vec3(a)), a) * uBandA;
-    if (uBandMode > 0.5){
+    if (uBandMode > 1.5){
+      // aware: read the pools through the same moving glass as the picture, then let its waves eat into their edges,
+      // so the outline belongs to the water: bright crests reach out, dark troughs draw back
+      vec2 mp = mix(p, q, 1.6); float py = uPage.x + uCss.y - mp.y, open = texture2D(uMask, vec2(mp.x / uCss.x, py / uPage.y)).r;
+      float wv = lum.g - 0.5, ed = clamp(open + wv * 1.1 * open * (1.0 - open) * 4.0 * 0.5, 0.0, 1.0); ed = smoothstep(0.02, 0.98, ed);
+      band *= min(mix(0.10 * smoothstep(0.0, 170.0, uPage.y - py), mix(1.7, 2.0, smoothstep(480.0, 1100.0, uCss.x)), ed), 0.9 / max(band.a, 1e-3));
+    } else if (uBandMode > 0.5){
       // corner: the band spreads from the bottom-left corner along the diagonal and fades out before a third of the
       // way across, reaching a third of the width and a third of the height, mirroring the teal bloom top-right
       float r = length(p / (uCss * uBandHalf));
