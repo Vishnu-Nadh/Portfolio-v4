@@ -55,7 +55,10 @@ export class Reveals {
     // titles and copy inside What I do and Experience wait until they are well into view (they were firing as soon as
     // they crossed the edge, so the warp had settled before the eye got there)
     this.io2 = new IntersectionObserver((es) => order(es, this.io2!), { rootMargin: held ? "0px -30% -26% 0px" : "0px 0px -10% 0px" });
-    heads.concat(lines.filter((el) => !skip(el))).forEach((el) => (el.closest(GROUP) ? this.io2! : this.io!).observe(el));
+    heads
+      .concat(lines)
+      .filter((el) => !skip(el))
+      .forEach((el) => (el.closest(GROUP) ? this.io2! : this.io!).observe(el));
   }
 
   dispose() {

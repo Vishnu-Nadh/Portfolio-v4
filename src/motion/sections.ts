@@ -1,7 +1,7 @@
-import { c01, EZ, ORDER, type MotionEngine } from "./engine";
+import { c01, ORDER, type MotionEngine } from "./engine";
 import type { Reveals } from "./reveal";
 
-// Scroll-linked and in-view motion for the sections (reference initImpact,
+// Scroll-linked and in-view motion for the sections (reference
 // initWork/measureWork/updWork/revealWork/goWork, measureCovers/updCovers, initAbout). Everything scroll-linked is
 // read from the scroll position inside the one loop, never from scroll events.
 
@@ -22,59 +22,6 @@ function onceInView(els: Element[], fn: (el: HTMLElement) => void, rootMargin?: 
 }
 
 type Cleanup = () => void;
-
-// ---------- Impact ----------
-/** Each figure counts up once (1.6s), the first time its row is half in view; final values are in the markup. */
-export function impactCounters(m: MotionEngine): Cleanup {
-  const rows = Array.from(document.querySelectorAll<HTMLElement>("[data-im-row]"));
-  if (!rows.length || m.reduce || !window.IntersectionObserver) return () => {};
-  // hold the final width from the start, so writing "0" (and counting) never moves the row (no layout shift);
-  // the reference measured on intersect, after "0" had already narrowed it
-  const hold = (el: HTMLElement) => {
-    const was = el.textContent;
-    el.style.minWidth = "";
-    el.textContent = el.dataset.count ?? "";
-    el.style.minWidth = (el.getBoundingClientRect().width / (parseFloat(getComputedStyle(el).fontSize) || 1)).toFixed(3) + "em";
-    el.textContent = was;
-  };
-  const started = new Set<Element>();
-  let live = true;
-  rows.forEach((r) => {
-    const el = r.querySelector<HTMLElement>("[data-count]")!;
-    hold(el);
-    el.textContent = "0";
-  });
-  // measured again once the fonts are in (the first measure may be in the fallback face), while still out of view
-  document.fonts?.ready.then(() => {
-    if (live) rows.forEach((r) => { if (!started.has(r)) hold(r.querySelector<HTMLElement>("[data-count]")!); });
-  });
-  const io = new IntersectionObserver(
-    (es) =>
-      es.forEach((e) => {
-        if (!e.isIntersecting) return;
-        io.unobserve(e.target);
-        started.add(e.target);
-        const el = e.target.querySelector<HTMLElement>("[data-count]")!,
-          N = +(el.dataset.count ?? 0);
-        m.tw(1.6, 0.05, EZ.out, (v) => {
-          el.textContent = String(Math.round(N * v));
-        }, () => {
-          el.textContent = String(N);
-        });
-      }),
-    { threshold: 0.5 },
-  );
-  rows.forEach((r) => io.observe(r));
-  return () => {
-    live = false;
-    io.disconnect();
-    rows.forEach((r) => {
-      const el = r.querySelector<HTMLElement>("[data-count]")!;
-      el.textContent = el.dataset.count ?? "";
-      el.style.minWidth = "";
-    });
-  };
-}
 
 // ---------- Experience ----------
 /**

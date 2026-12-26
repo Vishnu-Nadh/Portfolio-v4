@@ -1,5 +1,5 @@
 import { c01, EZ, ORDER, type MotionEngine } from "./engine";
-import { fitImpact, fitMail, fitName } from "./fit";
+import { fitMail, fitName } from "./fit";
 
 // Hero entry and the name (reference entry, buildTL, applyTL, measure, updName). One drop of ink falls on the
 // water under the name; the wash blooms out from it, the name surfaces line by line (letters rise 40% of their size,
@@ -92,7 +92,7 @@ export class HeroMotion {
     this.nm.chars.forEach((c) => (c.style.transform = ""));
   }
 
-  /** Fits (name, address, Impact) and the phone name block; also the letters' starting rise. */
+  /** Fits (name, address) and the phone name block; also the letters' starting rise. */
   measure() {
     const R = this.R,
       nm = this.nm,
@@ -110,7 +110,6 @@ export class HeroMotion {
     }
     fitName(R.root, h, R.desc);
     fitMail(R.mail);
-    fitImpact();
     if (!h) return;
     // phones: "Nadh" starts under the "i"; a coral block (the site's square motif, grown up) fills the room under the "V"
     const blk = R.nblk,

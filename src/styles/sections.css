@@ -3,11 +3,12 @@
 /* ---------- Stage heights ----------
    The scroll stages' lengths in screens, set here so the page has its full length before any script runs (anchors and
    a reload halfway land in the right place). motion/stage.ts reads the same two queries (config.ts STAGE_LIVE,
-   STAGE_PINNED). "Live": the hero holds while its full stop opens (1 + 1.25 screens); otherwise it scrolls plainly.
-   "Pinned": What I do is one held stage of 1 + 6.94 screens, laid over the hero's last screen. */
+   STAGE_PINNED). "Live": the hero holds while its full stop opens (1 + 1.25 screens) and Impact while its squares
+   regroup (1 + 3.1, motion/impact.ts); otherwise both scroll plainly. "Pinned": What I do is one held stage of 1 + 6.94 screens, laid over the hero's last screen. */
 @media (prefers-reduced-motion: no-preference) and (min-height: 520px) {
   .vn-js .hw { height: 225vh; height: 225svh; }
   .vn-js .hero { position: sticky; top: 0; }
+  .vn-js .im { height: 410vh; height: 410svh; }
 }
 @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) and (min-height: 600px) {
   .vn-js .wd { height: 794vh; height: 794svh; margin-top: -100vh; margin-top: -100svh; }

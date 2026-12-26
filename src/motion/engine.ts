@@ -33,6 +33,7 @@ type FrameFn = (dt: number, now: number) => void;
 /** Callback order inside a frame, as in the reference loop (lenis, tweens, then these). */
 export const ORDER = {
   stage: 5,
+  impact: 10,
   work: 20,
   washClock: 25,
   water: 30,
@@ -88,12 +89,13 @@ export class MotionEngine {
    * hero: the full stop opening, p 0..1; gone once the hero is scrolled past (its water and wash stop drawing); rc the
    * opening picture's box and dd the statement's own movement, for the hero water's portal. what: the sheet at rest,
    * -1 while a picture fills the screen; geo and clip (each picture and the part of the screen its sheet shows) for
-   * the pictures' water, pv counting the stage's moves, gd asking the stage to place again. night: how dark
-   * Experience is, 0..1.
+   * the pictures' water, pv counting the stage's moves, gd asking the stage to place again. impact: live while its
+   * squares hold the screen. night: how dark Experience is, 0..1.
    */
   stage = {
     hero: { live: false, p: 0, gone: false, rc: null as PortalRect | null, dd: [0, 0] as [number, number], vw: 1, vh: 1 },
     what: { pinned: false, at: -1, geo: [] as (WhatGeo | undefined)[], clip: [] as number[][], pv: 0, gd: true },
+    impact: { live: false },
     night: 0,
   };
 
@@ -256,6 +258,8 @@ export class MotionEngine {
     }
     // into the held stages: What I do just after its first picture has settled
     if (el.id === "what" && this.stage.what.pinned) y += (STAGE.C + 0.1) * window.innerHeight;
+    // Impact once its single block has begun to divide
+    if (el.id === "impact" && this.stage.impact.live) y += 0.3 * window.innerHeight;
     y = Math.max(0, Math.round(y));
     this.scrollTo(y, 1.2, true);
     if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");

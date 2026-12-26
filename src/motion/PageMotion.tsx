@@ -4,10 +4,11 @@ import { useEffect } from "react";
 import { STAGE_PINNED } from "@/config";
 import { useMotion } from "./MotionProvider";
 import { HeroMotion } from "./hero";
+import { Impact } from "./impact";
 import { openingReveal } from "./opening";
 import { Reveals } from "./reveal";
 import { Stage } from "./stage";
-import { aboutUnderline, CoverParallax, impactCounters, WorkMotion } from "./sections";
+import { aboutUnderline, CoverParallax, WorkMotion } from "./sections";
 
 /** document.fonts.load for a family list held in a CSS variable (next/font's generated names). */
 function loadFont(varName: string) {
@@ -16,8 +17,8 @@ function loadFont(varName: string) {
 }
 
 /**
- * The page's motion, attached in the reference's mount order: hero entry and fits, What I do, Impact, Experience,
- * the About slide-over, About's underline, text reveals, then the What I do fills. Once fonts are in (or 350ms), the
+ * The page's motion: hero entry and fits, Impact, Experience, the About slide-over, About's underline, the text
+ * reveals, then the hero and What I do stage (it reveals its sheets with the split text). Once fonts are in (or 350ms), the
  * opening reveal runs and starts the hero entry. Holds no content; renders nothing.
  */
 export default function PageMotion() {
@@ -35,6 +36,7 @@ export default function PageMotion() {
 
     const rv = new Reveals(m);
     const stage = new Stage(m, hero, rv);
+    const impact = new Impact(m, rv, stage);
     const xpSec = document.querySelector<HTMLElement>("[data-xp]");
     const work = xpSec ? new WorkMotion(m, xpSec, rv) : null;
     const covers = new CoverParallax(m);
@@ -42,6 +44,7 @@ export default function PageMotion() {
     const remeasure = () => {
       hero.measure();
       stage.measure();
+      impact.measure();
       work?.measure();
       covers.measure();
     };
@@ -65,13 +68,16 @@ export default function PageMotion() {
       if (!dead) remeasure();
     });
 
-    offs.push(impactCounters(m));
+    offs.push(impact.init());
     if (work) offs.push(work.init());
     offs.push(covers.init());
     offs.push(aboutUnderline(m));
-    // the held What I do stage reveals its own sheets
+    // the held stages reveal their own text: What I do its sheets, Impact its heading and each figure in turn
     const held = window.matchMedia(STAGE_PINNED).matches;
-    rv.init((el) => !!((held && el.closest("[data-wd]")) || (work && work.pinned && el.closest("[data-xp-item]"))), held);
+    rv.init(
+      (el) => !!((held && el.closest("[data-wd]")) || (!impact.dead && el.closest("[data-im]")) || (work && work.pinned && el.closest("[data-xp-item]"))),
+      held,
+    );
     offs.push(() => rv.dispose());
     offs.push(stage.init());
     if (work && work.pinned && work.on >= 0) work.reveal(xpSec!.querySelectorAll<HTMLElement>("[data-xp-item]")[work.on]);
@@ -89,6 +95,7 @@ export default function PageMotion() {
       if (k === szk) return;
       szk = k;
       stage.measure();
+      impact.measure();
       work?.measure();
       covers.measure();
     };
