@@ -1,6 +1,6 @@
 // GENERATED VERBATIM from reference/Hero-v2.dc.html lines 546-705 (only `export` added). Do not edit or retune.
-// The Motion draft's programs (W_PANEL_VS, W_PANEL_FS, W_PORT_FS) are copied verbatim from reference/Motion-v3.dc.html
-// lines 887-902, the same way.
+// The Motion draft's programs (W_PANEL_VS, W_PANEL_FS, W_PORT_FS, W_SHADE_FS, W_FLAT_VS) are copied verbatim from
+// reference/Motion-v3.dc.html lines 887-912, the same way; the draft drops W_WORKS.
 
 export const W_VS = 'attribute vec2 p; varying vec2 vUv; void main(){ vUv = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }';
 const W_PREC = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n';
@@ -107,26 +107,16 @@ void main(){
 }`;
 // the hero's opening picture: the same, drawn over the whole canvas
 export const W_PORT_FS = W_PANEL_FS.replace('varying vec2 vQ;', 'varying vec2 vUv; uniform float uCh;').replace('  vec2 s = slope(p), q', '  vec2 vQ = vec2((p.x - uR.x) / uR.z, (uCh - p.y - uR.y) / uR.w), s = slope(p), q');
-// What I do pictures through the water (fine pointers): each picture is drawn at its cell, cover-fitted, sampled at
-// the refracted point but kept inside its own cell (straight edges), with teal shade / white light on the slopes.
-export const W_WORKS = W_PREC + `varying vec2 vUv;
-${W_SURF}
-uniform sampler2D uI0, uI1, uI2, uI3; uniform vec4 uR[4]; uniform vec4 uC[4]; uniform float uA[4];
-uniform float uWRefract, uShadeK; uniform vec3 uTint;
-vec4 tex(int i, vec2 uv){ if (i == 0) return texture2D(uI0, uv); if (i == 1) return texture2D(uI1, uv); if (i == 2) return texture2D(uI2, uv); return texture2D(uI3, uv); }
+// Its shadow on the sheet: a thin contact edge and a low, wide fall-off, lit from above.
+export const W_SHADE_FS = W_PREC + `uniform vec2 uCss; uniform vec4 uBox, uClip; uniform float uDpr, uAmt, uK; uniform vec3 uInk;
+float ph(float x){ float t = 1.0 / (1.0 + 0.47047 * abs(x) * 0.70711), e = 1.0 - t * (0.3480242 + t * (-0.0958798 + t * 0.7478556)) * exp(-x * x * 0.5); return x < 0.0 ? 0.5 - 0.5 * e : 0.5 + 0.5 * e; }
+float box(vec2 p, float dy, float in_, float sg){ p.y -= dy; vec2 a = uBox.xy + in_, b = uBox.zw - in_; return (ph((p.x - a.x) / sg) - ph((p.x - b.x) / sg)) * (ph((p.y - a.y) / sg) - ph((p.y - b.y) / sg)); }
 void main(){
-  vec2 p = gl_FragCoord.xy / uDpr; vec4 o = vec4(0.0);
-  for (int i = 0; i < 4; i++){
-    vec4 R = uR[i]; if (uA[i] <= 0.0) continue;
-    vec2 l = (p - R.xy) / R.zw; if (l.x < 0.0 || l.y < 0.0 || l.x > 1.0 || l.y > 1.0) continue;
-    vec2 s = slope(p), q = clamp(l + s * uWRefract / R.zw, 0.002, 0.998);
-    vec2 uv = uC[i].zw + vec2(q.x, 1.0 - q.y) * uC[i].xy;
-    vec3 c = tex(i, uv).rgb; float lit = dot(s, vec2(0.6, 0.8)) * uShadeK;
-    c = mix(c, uTint, clamp(lit, 0.0, 0.3)); c = mix(c, vec3(1.0), clamp(-lit, 0.0, 0.3) * 0.6);
-    o = vec4(c, 1.0) * uA[i];
-  }
-  gl_FragColor = o;
+  vec2 p = gl_FragCoord.xy / uDpr; if (p.x < uClip.x || p.y < uClip.y || p.x > uClip.z || p.y > uClip.w) discard; p.y = uCss.y - p.y;
+  float a = box(p, 3.0 * uK, 0.0, 5.0 * uK) * 0.12 + box(p, 18.0 * uK, 10.0 * uK, 24.0 * uK) * 0.24;
+  gl_FragColor = vec4(uInk, 1.0) * a * uAmt;
 }`;
+export const W_FLAT_VS = `attribute vec2 a; void main(){ gl_Position = vec4(a * 2.0 - 1.0, 0.0, 1.0); }`;
 // Live pass, every frame. All positions in CSS px, y up. Draws the band (left) and the water shading over the
 // whole section, premultiplied, transparent where nothing is happening.
 export const W_LIVE = W_PREC + `varying vec2 vUv;

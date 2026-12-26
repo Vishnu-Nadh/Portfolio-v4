@@ -17,8 +17,6 @@ export const STAGE_PINNED = "(prefers-reduced-motion: no-preference) and (min-wi
 /** Stage lengths in screens (draft stageCfg): the hero's opening; What I do's first settle, rest, then open + set per sheet. */
 export const STAGE = { H: 1.25, C: 0.85, rest: 0.36, open: 0.85, set: 0.7 } as const;
 
-/** What I do cell colours, in fill order (the "Impact section colour fields" sheet, forest in place of the coral). */
-export const CELLS = ["wd-c1", "wd-c2", "wd-c3", "wd-c1"] as const;
 
 /**
  * The canvas's tunable props (data-props) at their defaults. The canvas code reads `props.x ?? CFG.y`, and every prop

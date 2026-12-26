@@ -3,10 +3,14 @@
 /* ---------- Stage heights ----------
    The scroll stages' lengths in screens, set here so the page has its full length before any script runs (anchors and
    a reload halfway land in the right place). motion/stage.ts reads the same two queries (config.ts STAGE_LIVE,
-   STAGE_PINNED). "Live": the hero holds while its full stop opens (1 + 1.25 screens); otherwise it scrolls plainly. */
+   STAGE_PINNED). "Live": the hero holds while its full stop opens (1 + 1.25 screens); otherwise it scrolls plainly.
+   "Pinned": What I do is one held stage of 1 + 6.94 screens, laid over the hero's last screen. */
 @media (prefers-reduced-motion: no-preference) and (min-height: 520px) {
   .vn-js .hw { height: 225vh; height: 225svh; }
   .vn-js .hero { position: sticky; top: 0; }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 1024px) and (min-height: 600px) {
+  .vn-js .wd { height: 794vh; height: 794svh; margin-top: -100vh; margin-top: -100svh; }
 }
 
 /* ---------- What I do ----------
@@ -115,23 +119,6 @@
 .sh-win { position: absolute; left: 0; top: 0; overflow: hidden; color: var(--paper-2); line-height: .95; letter-spacing: -0.055em; white-space: nowrap; font-weight: 400; visibility: hidden; }
 .sh-win .sh-w { position: absolute; left: 0; top: 0; }
 
-/* text cells: each waits in off-white with its usual dark ink; its own colour field (forest, teal, stone, forest)
-   then rises through it from the foot with a wavy edge, flipping the ink where it passes, and stays */
-.wd .wd-text.wd-pre { background: var(--paper-2); }
-.wd .wd-text.wd-c1, .wd-fill.wd-c1 { background: var(--forest); }
-.wd .wd-text.wd-c2, .wd-fill.wd-c2 { background: var(--teal); }
-.wd .wd-text.wd-c3, .wd-fill.wd-c3 { background: var(--stone); }
-.wd-c1 h3, .wd-c1 p, .wd-c1 li { color: var(--paper-2) !important; }
-.wd-c1 h3 + p { color: var(--coral-lt) !important; }
-.wd-c1 li { border-color: var(--paper-2-a40) !important; }
-.wd-c2 h3, .wd-c2 p, .wd-c2 li { color: var(--paper-2) !important; }
-.wd-c2 h3 + p { color: var(--pale) !important; }   /* light coral was 3.0:1 on teal; the pale green reads 4.7:1 */
-.wd-c2 li { border-color: var(--paper-2-a40) !important; }
-.wd-c3 h3 { color: var(--ink) !important; }
-.wd-c3 h3 + p { color: var(--coral-dk-2) !important; }   /* coral-dark nudged so it reads 4.9:1 on stone */
-.wd-c3 li { border-color: var(--ink-a30) !important; }
-.wd-c1 .wd-proof li::before, .wd-c2 .wd-proof li::before { background: var(--coral-lt); }
-.wd-fill { position: absolute; inset: 0; z-index: 2; pointer-events: none; box-sizing: border-box; will-change: clip-path; }
 /* pictures in the water: a fixed, screen-sized canvas above the sheets, drawing only the pictures */
 .wd-water { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; display: none; }
 .wd-water.on { display: block; }

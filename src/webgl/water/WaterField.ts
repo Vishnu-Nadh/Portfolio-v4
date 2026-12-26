@@ -1,7 +1,7 @@
 import { WATER_CFG, type Props } from "@/config";
 import type { RevealRim } from "@/motion/engine";
 import { finishProgram, fullTriangle, loseContext, startProgram, startShader, wBayer16, whenLinked, type GL, type Program, type Uniforms } from "../core/gl";
-import { W_DOMTEXT, W_GLASS, W_LIVE, W_SIM_DROP, W_SIM_UPD, W_VS, W_WORKS } from "./shaders";
+import { W_DOMTEXT, W_GLASS, W_LIVE, W_SIM_DROP, W_SIM_UPD, W_VS } from "./shaders";
 
 // Port of the reference's WaterField (Hero-v2.dc.html, class WaterField): a height-field ripple sim on two half-float
 // targets, press rings, the opening reveal's rim, and the Experience band baked from a photo into ribbed glass. One
@@ -17,7 +17,7 @@ type Ptr = {
 type DropShape = { w: number; h: number; corner?: number };
 type Post = (gl: GL, props: Props, colors: WaterColors, reduce: boolean) => void;
 /** The optional programs an island asks for (the sim, live pass and, with a band photo, the glass are always made). */
-export type FieldPrograms = { text?: boolean; works?: boolean };
+export type FieldPrograms = { text?: boolean };
 
 const OPTS: WebGLContextAttributes = { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false };
 
@@ -32,8 +32,8 @@ export class WaterField {
   dirty = true;
   gl: GL | null = null;
   v2 = false;
-  P: { upd: Program | null; drop: Program | null; glass: Program | null; live: Program | null; text: Program | null; works: Program | null } = {
-    upd: null, drop: null, glass: null, live: null, text: null, works: null,
+  P: { upd: Program | null; drop: Program | null; glass: Program | null; live: Program | null; text: Program | null } = {
+    upd: null, drop: null, glass: null, live: null, text: null,
   };
   lastDrop = -1e9;
   cleared = true;
@@ -64,6 +64,8 @@ export class WaterField {
   bandHalf = 1 / 3;
   fixed = false;
   noLive = false;
+  /** Where the pointer may touch the water (client px); without it, anywhere over the canvas (draft f.gate). */
+  gate: ((x: number, y: number) => boolean) | null = null;
   rev: RevealRim | null = null;
   pre: (() => boolean) | null = null;
   /** Drawn first, opaque, before the live pass (the hero wash, folded into this context); the live pass then blends over it. */
@@ -99,13 +101,13 @@ export class WaterField {
     const vs = (this.vs = startShader(gl, gl.VERTEX_SHADER, W_VS));
     const pend = {
       upd: startProgram(gl, vs, W_SIM_UPD), drop: startProgram(gl, vs, W_SIM_DROP), glass: src ? startProgram(gl, vs, W_GLASS) : null,
-      live: startProgram(gl, vs, W_LIVE), text: want.text ? startProgram(gl, vs, W_DOMTEXT) : null, works: want.works ? startProgram(gl, vs, W_WORKS) : null,
+      live: startProgram(gl, vs, W_LIVE), text: want.text ? startProgram(gl, vs, W_DOMTEXT) : null,
     };
     this.ready = whenLinked(gl, Object.values(pend)).then(() => {
       if (this.gl !== gl || gl.isContextLost()) return false;
       this.P = {
         upd: finishProgram(gl, pend.upd), drop: finishProgram(gl, pend.drop), glass: finishProgram(gl, pend.glass),
-        live: finishProgram(gl, pend.live), text: finishProgram(gl, pend.text), works: finishProgram(gl, pend.works),
+        live: finishProgram(gl, pend.live), text: finishProgram(gl, pend.text),
       };
       this.setup(gl);
       return this.ok;
@@ -401,7 +403,7 @@ export class WaterField {
     const P = (k: keyof Props) => (typeof props[k] === "number" ? props[k] : null);
     // pointer -> drops along its smoothed path
     const p = this.ptr,
-      inside = !!p.in && p.cx >= pr.left && p.cx <= pr.right && p.cy >= pr.top && p.cy <= pr.bottom;
+      inside = !!p.in && p.cx >= pr.left && p.cx <= pr.right && p.cy >= pr.top && p.cy <= pr.bottom && (!this.gate || this.gate(p.cx, p.cy));
     const ks = lw / Math.max(1, pr.width),
       lx = (p.cx - pr.left) * ks,
       ly = (p.cy - pr.top) * ks;

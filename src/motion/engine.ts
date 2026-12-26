@@ -1,5 +1,5 @@
 import type Lenis from "lenis";
-import { WATER_CFG } from "@/config";
+import { STAGE, WATER_CFG } from "@/config";
 
 // The page's single motion scheduler, ported from the reference canvas's Component (componentDidMount loop,
 // tw/runTweens, EZ, goTo). One requestAnimationFrame drives Lenis, the tween runner and every registered callback;
@@ -21,13 +21,18 @@ export const c01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 /** The opening picture's box in #top while the hero's full stop opens: left, top, width, height, and its image scale. */
 export type PortalRect = [number, number, number, number, number];
 
+/**
+ * One What I do picture on the pinned stage, in screen px: its box, its image scale, where its word sits (ox, oy) and
+ * how far it has settled into its sheet (amt: its shadow). vis: drawn this frame.
+ */
+export type WhatGeo = { vis: boolean; left: number; top: number; w: number; h: number; z: number; ox: number; oy: number; amt: number };
+
 type Tween = { t: number; dur: number; ease: Ease; fn?: (v: number) => void; done?: () => void };
 type FrameFn = (dt: number, now: number) => void;
 
 /** Callback order inside a frame, as in the reference loop (lenis, tweens, then these). */
 export const ORDER = {
   stage: 5,
-  what: 10,
   work: 20,
   washClock: 25,
   water: 30,
@@ -82,11 +87,13 @@ export class MotionEngine {
    * The scroll stages' shared state (Motion draft), read by the header, the cursor and the WebGL islands.
    * hero: the full stop opening, p 0..1; gone once the hero is scrolled past (its water and wash stop drawing); rc the
    * opening picture's box and dd the statement's own movement, for the hero water's portal. what: the sheet at rest,
-   * -1 while a picture fills the screen. night: how dark Experience is, 0..1.
+   * -1 while a picture fills the screen; geo and clip (each picture and the part of the screen its sheet shows) for
+   * the pictures' water, pv counting the stage's moves, gd asking the stage to place again. night: how dark
+   * Experience is, 0..1.
    */
   stage = {
     hero: { live: false, p: 0, gone: false, rc: null as PortalRect | null, dd: [0, 0] as [number, number], vw: 1, vh: 1 },
-    what: { pinned: false, at: -1 },
+    what: { pinned: false, at: -1, geo: [] as (WhatGeo | undefined)[], clip: [] as number[][], pv: 0, gd: true },
     night: 0,
   };
 
@@ -247,6 +254,8 @@ export class MotionEngine {
           : el;
       y = t.getBoundingClientRect().top + window.scrollY;
     }
+    // into the held stages: What I do just after its first picture has settled
+    if (el.id === "what" && this.stage.what.pinned) y += (STAGE.C + 0.1) * window.innerHeight;
     y = Math.max(0, Math.round(y));
     this.scrollTo(y, 1.2, true);
     if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");

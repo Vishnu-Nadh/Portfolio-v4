@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect } from "react";
+import { STAGE_PINNED } from "@/config";
 import { useMotion } from "./MotionProvider";
 import { HeroMotion } from "./hero";
 import { openingReveal } from "./opening";
 import { Reveals } from "./reveal";
 import { Stage } from "./stage";
-import { aboutUnderline, CoverParallax, impactCounters, whatBackground, whatFill, whatRefs, WorkMotion } from "./sections";
+import { aboutUnderline, CoverParallax, impactCounters, WorkMotion } from "./sections";
 
 /** document.fonts.load for a family list held in a CSS variable (next/font's generated names). */
 function loadFont(varName: string) {
@@ -32,9 +33,8 @@ export default function PageMotion() {
     m.setHero(hero);
     offs.push(hero.prepare());
 
-    const stage = new Stage(m, hero);
-
     const rv = new Reveals(m);
+    const stage = new Stage(m, hero, rv);
     const xpSec = document.querySelector<HTMLElement>("[data-xp]");
     const work = xpSec ? new WorkMotion(m, xpSec, rv) : null;
     const covers = new CoverParallax(m);
@@ -65,17 +65,16 @@ export default function PageMotion() {
       if (!dead) remeasure();
     });
 
-    offs.push(stage.init());
-    const W = whatRefs();
     offs.push(impactCounters(m));
     if (work) offs.push(work.init());
     offs.push(covers.init());
     offs.push(aboutUnderline(m));
-    rv.init((el) => !!(work && work.pinned && el.closest("[data-xp-item]")));
+    // the held What I do stage reveals its own sheets
+    const held = window.matchMedia(STAGE_PINNED).matches;
+    rv.init((el) => !!((held && el.closest("[data-wd]")) || (work && work.pinned && el.closest("[data-xp-item]"))), held);
     offs.push(() => rv.dispose());
-    if (W) offs.push(whatFill(m, W));
+    offs.push(stage.init());
     if (work && work.pinned && work.on >= 0) work.reveal(xpSec!.querySelectorAll<HTMLElement>("[data-xp-item]")[work.on]);
-    if (W) offs.push(whatBackground(m, W));
 
     const ro = new ResizeObserver(() => {
       hero.measure();
