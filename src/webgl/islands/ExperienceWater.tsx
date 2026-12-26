@@ -6,17 +6,19 @@ import { ORDER } from "@/motion/engine";
 import { useMotion } from "@/motion/MotionProvider";
 import { makeCanvas, type GL, type Program, type Uniforms } from "../core/gl";
 import { waterHub } from "../water/hub";
-import { W_WAY } from "../water/shaders";
+import { W_TRAIL, W_WAY } from "../water/shaders";
 import { WaterField } from "../water/WaterField";
 
-/** The pale ribbed water: phones and tablets (the list, until the light reaches them in the next step). */
+/** The pale ribbed water, for the reduced-motion list on phones and tablets. */
 const BAND_SRC = "/images/water-band.webp";
 
 /**
- * Experience water (the draft's [data-water] canvas in .xp-stage). Desktop, held (motion/way.ts): the night water and the
- * path of light on it (draft drawWay, paintWay), drawn under the water's own shading from m.stage.way; its program
- * compiles once the route is first needed. Phones and tablets: the ribbed-glass band behind the roles. The pointer
- * never touches this water (draft f.gate); the company buttons still ring it. Without WebGL the SVG route shows.
+ * Experience water (the draft's [data-water] canvas in .xp-stage). The night water and the path of light on it (draft
+ * drawWay, paintWay), drawn under the water's own shading from m.stage.way (motion/way.ts): the held route on desktop
+ * (W_WAY), the straight trail down the margin on phones and tablets (W_TRAIL, the canvas riding with the page). Each
+ * program compiles the first time its layout is needed. With reduced motion, phones and tablets get the ribbed-glass
+ * band behind the list instead. The pointer never touches this water (draft f.gate); the company buttons still ring
+ * it. Without WebGL the SVG route shows.
  */
 export default function ExperienceWater() {
   const m = useMotion();
@@ -26,7 +28,7 @@ export default function ExperienceWater() {
     if (!stage || !sec) return;
     const cv = makeCanvas({ "data-water": "" }, "xp-water");
     stage.prepend(cv); // first in the stage: on phones it is a sticky full-screen layer in the flow
-    const f = new WaterField(cv, stage, window.innerWidth < 1024 ? BAND_SRC : null);
+    const f = new WaterField(cv, stage, window.innerWidth < 1024 && m.reduce ? BAND_SRC : null);
     f.gate = () => false;
     const hub = waterHub(m),
       S = m.stage.way;
@@ -34,12 +36,13 @@ export default function ExperienceWater() {
       dead = false,
       unAfter = () => {},
       unTick = () => {};
-    // the route: only the stretch in view, in at most 64 pieces (96 for the whole route), closer together where it bends
-    let way: Program | null = null,
-      loading = false,
-      failed = false,
-      drawing = false,
-      seen = -1;
+    type Mode = "way" | "trail";
+    const SRC: Record<Mode, string> = { way: W_WAY, trail: W_TRAIL },
+      progs: Record<Mode, Program | null | undefined> = { way: undefined, trail: undefined }; // undefined: not asked for yet
+    let drawing: Mode | null = null,
+      seen = -1,
+      beat = 0,
+      ty: number | null = null;
     const A = new Float32Array(97 * 3);
     const paint = (gl: GL, u: Uniforms, n: number, H: number) => {
       const [cx, cy, z] = S.cam!;
@@ -53,9 +56,19 @@ export default function ExperienceWater() {
       gl.uniform2f(u.uCam, cx * z, cy * z);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
+    // the route: only the stretch in view, in at most 64 pieces (96 for the whole route), closer together where it bends
     const drawWay = (gl: GL, props: Props, reduce: boolean) => {
-      const P = way;
+      const P = drawing && progs[drawing];
       if (!P || !S.cam || !S.pts.length) return;
+      if (drawing === "trail") {
+        const l = S.line;
+        if (!l) return;
+        gl.useProgram(P.p);
+        f.setSurf(P.u, props, reduce);
+        gl.uniform3f(P.u.uLn, l[0], f.css[1] - l[1] + S.cam[1], l[2]);
+        paint(gl, P.u, 0, f.css[1]);
+        return;
+      }
       const u = P.u,
         N = S.far > 0 ? 96 : 64,
         H = f.css[1],
@@ -97,24 +110,24 @@ export default function ExperienceWater() {
       gl.uniform3fv(u.uPt, A.subarray(0, (n + 1) * 3));
       paint(gl, u, n, H);
     };
-    // the draft redraws this water every frame (its clock moves the night and the pulse); here only until the page
-    // is idle, and whenever the route moves
+    // the draft redraws this water every frame (its clock moves the night and the pulse); here whenever the light
+    // moves, and otherwise until the page is idle (the trail at rest only breathes: a third of the frames will do)
     const pre = () => {
       if (S.v !== seen) {
         seen = S.v;
         return true;
       }
-      return !m.idle();
+      return !m.idle() && (drawing !== "trail" || ++beat % 3 === 0);
     };
-    const setDrawing = (on: boolean) => {
-      if (on === drawing) return;
-      drawing = on;
-      f.under = on ? drawWay : null;
-      f.pre = on ? pre : null;
-      f.bandK = on ? 0 : 1;
+    const setDrawing = (mode: Mode | null) => {
+      if (mode === drawing) return;
+      drawing = mode;
+      f.under = mode ? drawWay : null;
+      f.pre = mode ? pre : null;
+      f.bandK = mode ? 0 : 1;
       f.dirty = true;
-      sec.classList.toggle("has-light", on);
-      S.light = on;
+      sec.classList.toggle("has-light", !!mode);
+      S.light = !!mode;
     };
     // added once its shaders have linked (compiled off the main thread); dropped if they never do
     f.ready.then((ok) => {
@@ -129,21 +142,26 @@ export default function ExperienceWater() {
       S.drop = (x, y, r, s) => f.drop(x, y, r, s);
       f.onLost = () => {
         S.drop = null;
-        setDrawing(false);
+        setDrawing(null);
       };
-      // the held route: its program compiles the first time it is needed
+      // each layout's program compiles the first time it is needed (after motion/way.ts, before the water draws)
       unTick = m.add(() => {
-        const want = S.on && !m.reduce && f.ok;
-        if (want && !way && !loading && !failed) {
-          loading = true;
-          f.load(W_WAY).then((P) => {
-            loading = false;
-            if (dead) return;
-            if (P) way = P;
-            else failed = true;
+        const want: Mode | null = !f.ok || m.reduce ? null : S.trail ? "trail" : S.on ? "way" : null;
+        if (want && progs[want] === undefined) {
+          progs[want] = null;
+          // null while it links, and for good if it fails (the SVG route then stays)
+          f.load(SRC[want]).then((P) => {
+            if (!dead) progs[want] = P;
           });
         }
-        setDrawing(want && !!way);
+        setDrawing(want && progs[want] ? want : null);
+        // the trail's canvas rides with the page, so the path and the text never drift apart
+        S.ch = f.css[1];
+        const y = S.trail && S.cam ? S.cam[1] : null;
+        if (y !== ty) {
+          ty = y;
+          cv.style.transform = y == null ? "" : "translate3d(0," + y + "px,0)";
+        }
       }, ORDER.work + 1);
       // phones and tablets: the CSS stand-in (.xp-stage::before) gives way once the band is baked and drawn
       let on = false;
@@ -156,7 +174,7 @@ export default function ExperienceWater() {
       dead = true;
       unTick();
       unAfter();
-      setDrawing(false);
+      setDrawing(null);
       S.drop = null;
       stage.classList.remove("has-band");
       if (added) hub.remove(f);

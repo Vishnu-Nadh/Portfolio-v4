@@ -32,7 +32,8 @@ class WaterHub {
       fine = window.matchMedia(FINE_POINTER).matches,
       wide = window.innerWidth >= C.band.minWidth;
     const w = f.cv.clientWidth || 0;
-    const xpFull = window.innerWidth < 1024 && !!f.cv.closest(".xp"); // phones/tablets: the band fills Experience
+    // phones and tablets with reduced motion: the band fills Experience (otherwise its light runs there, draft wSize)
+    const xpFull = window.innerWidth < 1024 && this.m.reduce && !!f.cv.closest(".xp");
     f.diagonal = f.cv.getAttribute("data-water-band") === "corner";
     f.bandEnabled = (xpFull || (fine && wide)) && f.cv.getAttribute("data-water-band") !== "none";
     // past CONTENT_MAX the band keeps its edge where it falls on the centred content (40vw of the widest layout,

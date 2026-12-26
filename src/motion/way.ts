@@ -4,14 +4,18 @@ import { c01, EZ, ORDER, type MotionEngine } from "./engine";
 import type { Reveals } from "./reveal";
 import type { CoverParallax } from "./sections";
 
-// Experience (Motion draft initWork, measureWork, updWork, revealWork, goWork, initWay, measureWay, updWay, clearWay).
+// Experience (Motion draft initWork, measureWork, updWork, revealWork, goWork, initWay, measureWay, updWay, clearWay,
+// measureTrail, updTrail, clearTrail).
 // Desktop (STAGE_PINNED): the section holds for 4.9 screens while a light crosses dark water. One long path through a
 // world about 2.7 screens wide and 2.3 high; the coral square carries the light along it, the camera follows from the
 // first role to now, stops at each company, climbs the four DevOn steps, then pulls back until the whole route is in
 // view. Everything is a function of scroll, so it runs backwards just as well. The water and the route are drawn by
 // the Experience water island (webgl/islands/ExperienceWater.tsx) from m.stage.way; without WebGL the SVG route shows
-// on the plain night colour. The section's height is CSS (sections.css, the STAGE_PINNED query). Phones, tablets and
-// reduced motion get the roles stacked in plain flow.
+// on the plain night colour. The section's height is CSS (sections.css, the STAGE_PINNED query).
+// Phones and tablets (.is-trail): the same light on the same night water, told simply. The section keeps its natural
+// height and scroll; the path is one straight line down the left margin, from the first role to the latest (the roles
+// are shown oldest first, the DOM stays newest first). The light keeps to the middle of the screen; each year brightens
+// and each promotion lights up as it gets there. Reduced motion: the roles stacked in plain flow.
 
 type Pt = number[];
 /** A scroll key, in screens: [at, camera x, y, zoom, place on the path, year x, y, scale, opacity]. */
@@ -51,6 +55,22 @@ export class Way {
   private y = 0;
   private yr = 0;
   private lit: (boolean | undefined)[] = [];
+  // the trail
+  private trail = false;
+  private box: HTMLElement | null;
+  private lis: HTMLElement[] = [];
+  private mn: HTMLElement[] = [];
+  private mlit: (boolean | null)[] = [];
+  private tItems: HTMLElement[] = [];
+  private ms: number[] = [];
+  private end = 0;
+  private endY = 0;
+  private line: [number, number, number] = [0, 0, 0];
+  private H = 0;
+  private ts: number | null = null;
+  private ths: number | null = null;
+  private cy = 0;
+  private nr = 0;
 
   constructor(
     private m: MotionEngine,
@@ -70,6 +90,7 @@ export class Way {
     this.pb = q<SVGPathElement>(".xw-b");
     this.pp = q<SVGPathElement>(".xw-p");
     this.g = q<SVGGElement>(".xw-svg g");
+    this.box = q<HTMLElement>(".xp-items");
   }
 
   init(): () => void {
@@ -79,11 +100,14 @@ export class Way {
       return () => b.removeEventListener("click", f);
     });
     this.measure();
-    const off = this.m.add(() => this.update(), ORDER.work);
+    const off = this.m.add((dt) => this.update(dt), ORDER.work);
     return () => {
       clicks.forEach((c) => c());
       off();
+      this.clearTrail();
       this.clearWay();
+      this.mn.forEach((e) => e.remove());
+      this.mn = [];
       this.sec.classList.remove("is-pinned");
       this.items.forEach((el) => el.classList.remove("is-on"));
       this.btns.forEach((b) => {
@@ -106,7 +130,8 @@ export class Way {
   }
 
   measure() {
-    const pin = this.pinMq.matches;
+    const pin = this.pinMq.matches,
+      trail = !pin && !this.m.reduce && window.innerWidth < 1024;
     if (pin !== this.pinned) {
       this.pinned = pin;
       this.sec.classList.toggle("is-pinned", pin);
@@ -121,9 +146,16 @@ export class Way {
       });
     }
     this.m.stage.way.pinned = pin;
+    if (!trail) this.clearTrail();
     if (pin) this.measureWay();
-    else this.clearWay();
-    this.update();
+    else {
+      if (!trail || !this.trail) this.clearWay();
+      if (trail) {
+        this.sec.classList.add("is-trail");
+        this.measureTrail();
+      }
+    }
+    this.update(0.016);
   }
 
   /** Role change: the incoming role is set back to hidden and its lines rise in, in reading order. */
@@ -138,7 +170,11 @@ export class Way {
     this.first = false;
   }
 
-  update() {
+  update(dt: number) {
+    if (this.trail) {
+      this.updTrail(dt);
+      return;
+    }
     if (!this.pinned) return;
     const r = this.sec.getBoundingClientRect(),
       vh = this.m.sv();
@@ -248,6 +284,161 @@ export class Way {
     S.way.cam = null;
     S.way.v++;
     S.night = 0;
+  }
+
+  // ---------- the trail: phones and tablets ----------
+  private measureTrail() {
+    const sec = this.sec,
+      W = (this.W = document.documentElement.clientWidth),
+      V = (this.V = this.m.sv()),
+      H = (this.H = sec.offsetHeight),
+      h2 = this.h2,
+      box = this.box;
+    if (!h2 || !box || !this.sq) return;
+    const top = (e: HTMLElement | null) => {
+      let y = 0;
+      while (e && e !== sec) {
+        y += e.offsetTop;
+        e = e.offsetParent as HTMLElement | null;
+      }
+      return y;
+    };
+    // a mark on the line for each year, then one for each promotion (oldest first)
+    if (!this.mn.length) {
+      this.lis = Array.from(sec.querySelectorAll<HTMLElement>(".xp-path li")).reverse();
+      this.mn = Array.from({ length: this.items.length + this.lis.length }, () => {
+        const e = document.createElement("i");
+        e.className = "xw-n xw-m";
+        this.sq!.before(e);
+        return e;
+      });
+    }
+    const items = (this.tItems = this.items.slice().reverse()),
+      rail = Math.round(top(h2) >= 0 ? box.getBoundingClientRect().left - sec.getBoundingClientRect().left : 20) + 5,
+      hb = top(h2) + h2.offsetHeight;
+    // one straight line from under the heading to the foot of the section; each year has its mark on it
+    const y0 = hb + 18,
+      L = H - y0,
+      pts: Pt[] = [[rail, y0, 0], [rail, H, L]],
+      T = items.map((it) => {
+        const h3 = it.querySelector<HTMLElement>("h3");
+        return top(it) + (top(h3) - top(it) - (parseFloat(getComputedStyle(it, "::before").marginBottom) || 0)) / 2;
+      });
+    this.line = [rail, y0, L];
+    this.pts = pts;
+    this.L = L;
+    this.ms = T.concat(this.lis.map((l) => top(l) + l.offsetHeight / 2)).map((y) => y - y0);
+    this.end = this.ms[this.ms.length - 1];
+    this.endY = this.end + y0 + 30;
+    this.mn.forEach((e, k) => {
+      const p = this.wayAt(this.ms[k]);
+      e.style.transform = "translate3d(" + p[0].toFixed(1) + "px," + p[1].toFixed(1) + "px,0)";
+      this.mlit[k] = null;
+    });
+    const D = "M" + pts.map((p) => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L");
+    this.pb?.setAttribute("d", D);
+    this.pp?.setAttribute("d", D);
+    this.g?.removeAttribute("transform");
+    [this.pb, this.pp].forEach((p) => {
+      if (p) p.style.strokeWidth = "";
+    });
+    if (this.pp) this.pp.style.strokeDasharray = L + " " + L;
+    this.q = null;
+    this.dark = null;
+    if (this.ts == null || !this.trail) this.ts = 0;
+    this.trail = true;
+    this.covers.setBg(sec, tokenRgb("--forest"));
+    const S = this.m.stage.way;
+    Object.assign(S, { trail: true, on: false, line: this.line, pts, W, V, far: 0, v: S.v + 1 });
+  }
+
+  private updTrail(dt: number) {
+    const sec = this.sec,
+      m = this.m,
+      S = m.stage.way,
+      r = sec.getBoundingClientRect(),
+      V = m.sv();
+    if (r.bottom < -40 || r.top > V * 1.3) return;
+    if (sec.offsetHeight !== this.H) this.measureTrail();
+    const light = S.light;
+    if (light !== this.light) {
+      this.light = light;
+      this.dark = null;
+    }
+    // it keeps to the middle of the screen, and runs ahead towards the end so the last role is lit before About arrives
+    const H = this.H,
+      go = c01(-r.top / Math.max(1, H - V)),
+      y = -r.top + V * 0.5 + Math.max(0, this.endY - (H - V) - V * 0.5) * go * go;
+    const to = Math.max(0, Math.min(this.end, y - this.line[1])),
+      s0 = this.ts ?? 0;
+    let s = s0 + (to - s0) * (1 - Math.exp(-7 * Math.min(0.05, dt || 0.016)));
+    if (Math.abs(to - s) < 0.3) s = to;
+    this.ts = s;
+    const h = this.wayAt(s),
+      ch = S.ch || V,
+      cy = Math.round(Math.max(0, Math.min(-r.top - 120, H - ch))),
+      nr = EZ.inOut(c01((V * 0.74 - r.top) / (V * 0.62)));
+    const move = s !== s0 || cy !== this.cy || nr !== this.nr;
+    this.cy = cy;
+    this.nr = nr;
+    const hp: [number, number] = [h[0], h[1] - cy];
+    m.stage.night = nr;
+    if (!move && this.dark != null) return;
+    Object.assign(S, { cam: [0, cy, 1], s, hp, R: nr * (Math.hypot(this.W, ch) + 260), v: S.v + 1 });
+    if (this.sq) this.sq.style.transform = "translate3d(" + h[0].toFixed(1) + "px," + h[1].toFixed(1) + "px,0)";
+    const dark = nr > 0.5;
+    if (dark !== this.dark) {
+      this.dark = dark;
+      sec.classList.toggle("is-night", dark);
+      if (dark) sec.setAttribute("data-cursor", "dark");
+      else sec.removeAttribute("data-cursor");
+    }
+    const bg = light ? nr >= 1 : dark;
+    if (bg !== this.bgSet) {
+      this.bgSet = bg;
+      sec.style.background = bg ? "var(--forest)" : "";
+    }
+    this.mn.forEach((e, k) => {
+      const lit = s >= this.ms[k] - 3 && dark;
+      if (lit !== this.mlit[k]) {
+        this.mlit[k] = lit;
+        e.classList.toggle("is-lit", lit);
+        (k >= this.tItems.length ? this.lis[k - this.tItems.length] : this.tItems[k]).classList.toggle("is-lit", lit);
+        if (lit && light && S.drop && s > s0) S.drop(hp[0], hp[1], 40, 0.4);
+      }
+    });
+    if (!light || !S.drop) {
+      if (this.pp) this.pp.style.strokeDashoffset = String(this.L - s);
+      [this.pb, this.pp].forEach((p) => {
+        if (p) p.style.stroke = dark ? "" : "var(--ink)";
+      });
+    } else {
+      if (this.ths == null) this.ths = s;
+      const d = Math.abs(s - this.ths);
+      if (d > 26) {
+        S.drop(hp[0], hp[1], 16, Math.min(0.14, 0.05 + d * 0.001));
+        this.ths = s;
+      }
+    }
+  }
+
+  private clearTrail() {
+    if (!this.trail) return;
+    this.trail = false;
+    this.ts = null;
+    this.ths = null;
+    this.bgSet = null;
+    this.dark = null;
+    this.sec.classList.remove("is-trail");
+    this.lis.concat(this.items).forEach((l) => l.classList.remove("is-lit"));
+    this.mn.forEach((e) => e.classList.remove("is-lit"));
+    [this.pb, this.pp].forEach((p) => {
+      if (p) p.style.stroke = "";
+    });
+    const S = this.m.stage.way;
+    S.trail = false;
+    S.line = null;
+    S.v++;
   }
 
   private updWay(top: number) {

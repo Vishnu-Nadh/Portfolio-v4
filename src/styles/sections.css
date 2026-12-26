@@ -164,7 +164,8 @@
 /* Owner's change (2026-12-11): until the water band is drawn (and without WebGL), a plain stand-in holds its place:
    the band's palette (deep, teal, --water-3) at the bake's strength (.2), fading in from the left over 45% of the band
    and out over its bottom 12%, as the baked glass does. It sits under the canvas and fades once .has-band is set
-   (webgl/islands/ExperienceWater.tsx). Phones and tablets only: the held desktop stage is night water. */
+   (webgl/islands/ExperienceWater.tsx). Only for the reduced-motion list on phones and tablets: everywhere else the
+   section is night water (the held stage on desktop, the trail below 1024px). */
 .xp-stage::before {
   position: absolute; z-index: 0; pointer-events: none;
   background: linear-gradient(160deg, var(--water-band-1), var(--water-band-2) 50%, var(--water-band-3));
@@ -175,7 +176,7 @@
   mask-composite: intersect;
 }
 .xp-stage.has-band::before { opacity: 0; }
-@media (max-width: 1023px) { .xp-stage::before { content: ""; inset: 0; } }
+@media (max-width: 1023px) and (prefers-reduced-motion: reduce) { .xp-stage::before { content: ""; inset: 0; } }
 @media (prefers-reduced-motion: reduce) { .xp-stage::before { transition: none; } }
 @media (min-width: 1024px) { .xp:not(.is-pinned) [data-water] { display: none; } }
 .xp-items { display: flex; flex-direction: column; gap: clamp(56px, 9vh, 104px); margin-top: clamp(48px, 8vh, 96px); }
@@ -199,7 +200,7 @@
   /* roles stacked, each a calm block with room to read */
   .xp-items { gap: clamp(72px, 10vh, 112px); }
   .xp-item { max-width: 40em; }
-  /* the ribbed-glass water band fills the whole section, held to the screen while the roles scroll */
+  /* the ribbed-glass water band (reduced motion) fills the whole section, held to the screen while the roles scroll */
   .xp:not(.is-pinned) .xp-stage > [data-water] { display: block; position: sticky; left: auto; right: auto; bottom: auto; top: 0; width: calc(100% + 2 * var(--pad)); height: 100vh; height: 100svh; margin: calc(-1 * var(--sec-y)) calc(-1 * var(--pad)) calc(var(--sec-y) - 100svh); }
 }
 @media (max-width: 759px) { .xp-items { margin-top: 48px; } }

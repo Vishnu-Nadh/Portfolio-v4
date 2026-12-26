@@ -31,11 +31,15 @@ export type WhatGeo = { vis: boolean; left: number; top: number; w: number; h: n
  * Experience's light (motion/way.ts writes it, the Experience water draws it). on: the pinned route is drawn; pts the
  * route in world px [x, y, distance, spacing]; cam [x, y, zoom]; s how far the light has come; hp the light on screen;
  * R the night's reach from it; far the pull-back, 0..1. v counts changes. light: the water draws it (else the SVG
- * route shows); drop: the water's drop, while it runs.
+ * route shows); drop: the water's drop, while it runs. trail: phones and tablets, the straight line (x, top, length)
+ * down the margin; the water's canvas rides with the page (cam[1]) and is ch tall (written by the water).
  */
 export type WayState = {
   on: boolean;
   pinned: boolean;
+  trail: boolean;
+  line: [number, number, number] | null;
+  ch: number;
   pts: number[][];
   cam: [number, number, number] | null;
   s: number;
@@ -118,7 +122,7 @@ export class MotionEngine {
     hero: { live: false, p: 0, gone: false, rc: null as PortalRect | null, dd: [0, 0] as [number, number], vw: 1, vh: 1 },
     what: { pinned: false, at: -1, geo: [] as (WhatGeo | undefined)[], clip: [] as number[][], pv: 0, gd: true },
     impact: { live: false },
-    way: { on: false, pinned: false, pts: [], cam: null, s: 0, hp: [0, 0], R: 0, far: 0, W: 1, V: 1, v: 0, light: false, drop: null } as WayState,
+    way: { on: false, pinned: false, trail: false, line: null, ch: 0, pts: [], cam: null, s: 0, hp: [0, 0], R: 0, far: 0, W: 1, V: 1, v: 0, light: false, drop: null } as WayState,
     night: 0,
   };
 
