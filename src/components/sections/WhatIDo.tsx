@@ -88,6 +88,9 @@ export default function WhatIDo() {
                 style={{ objectPosition: d.image.position }}
               />
             </div>
+            <span className="sh-num" data-sh-num="" aria-hidden="true">
+              {String(i + 1).padStart(2, "0")}
+            </span>
             <h3 className="sh-word" id={d.id}>
               <span className="sh-w">{d.title}</span>
             </h3>

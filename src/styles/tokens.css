@@ -38,6 +38,9 @@
   --paper-2-a42: rgba(251, 250, 243, .42); /* badge outline on a dark sheet */
   --pale-a34: rgba(213, 232, 230, .34);    /* badge outline on the night water */
   --pale-a62: rgba(213, 232, 230, .62);    /* promotion not yet reached, on the night water */
+  --num-1: rgba(10, 74, 80, .1);           /* What I do: each discipline's number on a light sheet */
+  --num-dark: rgba(213, 232, 230, .11);    /* ... on a dark sheet */
+  --num-3: rgba(138, 59, 41, .11);         /* ... on the peach sheet */
   --marker: #F6D6C8;                       /* About: the marker stroke under the statement's two ideas */
 
   /* WebGL palettes (read by the fields with getComputedStyle) */

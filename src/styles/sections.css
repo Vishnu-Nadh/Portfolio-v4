@@ -73,6 +73,28 @@
 
 /* the stage: placed in screen widths, so past --content-max it keeps the plain margin (brief 2.2) */
 .wd.is-pinned { --pad: var(--page-pad); }
+
+/* each discipline's number: the Experience years' numeral, much fainter, behind everything */
+.sh { --num: var(--num-1); }
+.sh-2, .sh-4 { --num: var(--num-dark); }
+.sh-3 { --num: var(--num-3); }
+.sh-num { display: block; font-weight: 300; line-height: .8; letter-spacing: -.05em; font-variant-numeric: tabular-nums; color: var(--num); pointer-events: none; user-select: none; }
+
+/* phones and tablets: top right, behind the word */
+.wd:not(.is-pinned) .sh-num { height: .4em; margin: clamp(24px, 4vh, 40px) 0 0; font-size: clamp(130px, 38vw, 300px); text-align: right; }
+.wd:not(.is-pinned) .sh-num + .sh-word { margin-top: 0; }
+.wd.is-flow .sh-1 .sh-num { margin-top: 0; }
+
+/* desktop stage: in the open space away from the picture */
+.wd.is-pinned .sh-num { position: absolute; z-index: -1; font-size: min(25vw, 43vh); will-change: transform, opacity; }
+.wd.is-pinned .sh-1 .sh-num { left: calc(var(--pad) - 1vw); bottom: calc(62vh - var(--wf) * .82); }
+.wd.is-pinned .sh-2 .sh-num { right: var(--pad); top: 8.5vh; }
+.wd.is-pinned .sh-3 .sh-num { left: calc(var(--pad) - 1vw); top: 13vh; }
+.wd.is-pinned .sh-4 .sh-num { right: var(--pad); top: 11vh; }
+@media (max-height: 790px) { .wd.is-pinned .sh-num { font-size: min(25vw, 35vh); } }
+
+/* wide screens without the stage (reduced motion, short windows) */
+@media (min-width: 1024px) { .wd:not(.is-pinned) .sh-num { position: absolute; right: var(--pad); bottom: clamp(64px, 10vh, 104px); height: auto; margin: 0; font-size: 22vw; } }
 .wd.is-pinned .wd-pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
 .wd.is-pinned .sh { position: absolute; inset: 0; will-change: transform; }
 .wd.is-pinned .wd-media { position: absolute; }

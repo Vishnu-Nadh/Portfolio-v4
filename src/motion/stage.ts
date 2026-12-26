@@ -63,6 +63,7 @@ export class Stage {
     cur: number;
     stop: HTMLElement | null;
     txt: HTMLElement[];
+    num: HTMLElement[];
     word: HTMLElement[];
     /** Each word's letters and its paper copy. */
     w: [HTMLElement, HTMLElement][];
@@ -116,6 +117,7 @@ export class Stage {
       sec, sh, win: qa(".sh-win"), n: sh.length, pinned: null, on: sh.map(() => false), tx: [], pop: sh.map(() => 0), sp: [], cur: 0,
       stop: q("[data-wd-stop]"),
       txt: sh.map((e) => e.querySelector<HTMLElement>(".sh-txt")!),
+      num: sh.map((e) => e.querySelector<HTMLElement>("[data-sh-num]")!),
       word: sh.map((e) => e.querySelector<HTMLElement>(".sh-word")!),
       w: sh.map((e, i) => [e.querySelector<HTMLElement>(".sh-word .sh-w")!, wins[i]] as [HTMLElement, HTMLElement]),
       h2: sec.querySelector("h2"),
@@ -188,6 +190,7 @@ export class Stage {
       W.st = W.drop = null;
       W.sh.forEach((e) => (e.style.clipPath = ""));
       W.txt.forEach((e) => (e.style.opacity = ""));
+      W.num.forEach((e) => (e.style.opacity = e.style.transform = ""));
       if (W.h2) W.h2.style.opacity = "";
       if (W.stop) W.stop.style.visibility = "hidden";
       if (!pin) this.letGo();
@@ -341,6 +344,9 @@ export class Stage {
         const f = nx > 0 ? nx / 0.32 : k === n - 1 ? (q - W.S) / 0.13 : 0,
           fo = f > 0 ? (1 - c01(f)).toFixed(3) : "";
         W.txt[k].style.opacity = fo;
+        // the number surfaces as the picture settles, drifts at a third of the word's pace, and leaves with the copy
+        W.num[k].style.opacity = (EZ.soft(c01((ck - 0.5) / 0.5)) * (f > 0 ? 1 - c01(f) : 1)).toFixed(3);
+        W.num[k].style.transform = "translate3d(" + (tx * 0.35).toFixed(1) + "px," + (ty * 0.35 + (1 - ck) * 0.1 * vh).toFixed(1) + "px,0)";
         if (k === 0 && W.h2) W.h2.style.opacity = fo;
         at = O ? (op[k] > 0.78 ? -1 : at) : ck < (k === 2 ? 0.3 : 0.75) ? -1 : k;
       }
@@ -616,6 +622,7 @@ export class Stage {
     const W = this.W!;
     if (this.m.reduce || W.pinned || !window.IntersectionObserver) return;
     W.w.forEach((p) => (p[0].style.opacity = "0"));
+    W.num.forEach((e) => (e.style.opacity = "0"));
     const io = (this.wfIO = new IntersectionObserver(
       (es) =>
         es.forEach((en) => {
@@ -629,6 +636,9 @@ export class Stage {
             x.style.transform = v >= 1 ? "" : "translateY(" + (30 * (1 - v)).toFixed(2) + "%)";
           });
           this.rv.warp(x, 0, 1.6, 22);
+          this.m.tw(1.4, 0, EZ.soft, (v) => {
+            if (!W.pinned) W.num[i].style.opacity = v >= 1 ? "" : v.toFixed(3);
+          });
         }),
       { rootMargin: "0px 0px -12% 0px" },
     ));
@@ -716,6 +726,7 @@ export class Stage {
     W.w.forEach((p) => p.forEach((x) => (x.style.transform = x.style.opacity = x.style.translate = "")));
     W.win.forEach((w) => (w.style.visibility = w.style.width = w.style.height = w.style.transform = w.style.clipPath = ""));
     W.txt.forEach((e) => (e.style.opacity = ""));
+    W.num.forEach((e) => (e.style.opacity = e.style.transform = ""));
     if (W.h2) W.h2.style.opacity = "";
     if (W.stop) W.stop.removeAttribute("style");
     W.pinned = null;
