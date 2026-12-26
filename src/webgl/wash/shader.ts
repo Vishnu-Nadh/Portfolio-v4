@@ -1,10 +1,12 @@
 // GENERATED VERBATIM from reference/Hero-v2.dc.html lines 481-524 (only `export` added). Do not edit or retune.
+// One change, by docs/motion-update.md 2.1: uFade and uZoom thin out and enlarge the wash as the hero's full stop opens
+// (the Motion draft does this to its own wash canvas with CSS opacity and scale). Both must be set on every draw.
 
 const VN_PREC = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n';
 export const VN_VS = 'attribute vec2 p; varying vec2 vUv; void main(){ vUv = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }';
 export const VN_FS = VN_PREC + `
 uniform vec2 uRes;
-uniform float uTime, uIntro, uTide;
+uniform float uTime, uIntro, uTide, uFade, uZoom;
 const vec3 BG = vec3(0.996, 0.996, 0.984);   // #FEFEFB, the What I do paper
 const vec3 TEAL = vec3(0.059, 0.435, 0.455);
 const vec3 DEEP = vec3(0.039, 0.290, 0.314);
@@ -40,7 +42,7 @@ vec3 wash(vec2 uv){
 void main(){
   vec2 uv0 = gl_FragCoord.xy / uRes;
   asp = uRes.x / uRes.y; S = asp < 1.0 ? 0.8 : 1.0;
-  vec3 col = wash(uv0);
+  vec3 col = mix(BG, wash((uv0 - 0.5) / uZoom + 0.5), uFade);
   col += (hash(gl_FragCoord.xy + fract(uTime)) - 0.5) / 255.0 * 2.0;
   gl_FragColor = vec4(col, 1.0);
 }`;

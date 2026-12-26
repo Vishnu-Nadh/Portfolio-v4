@@ -1,4 +1,6 @@
 // GENERATED VERBATIM from reference/Hero-v2.dc.html lines 546-705 (only `export` added). Do not edit or retune.
+// The Motion draft's programs (W_PANEL_VS, W_PANEL_FS, W_PORT_FS) are copied verbatim from reference/Motion-v3.dc.html
+// lines 887-902, the same way.
 
 export const W_VS = 'attribute vec2 p; varying vec2 vUv; void main(){ vUv = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }';
 const W_PREC = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n';
@@ -89,6 +91,22 @@ void main(){
   vec3 a = vec3(r.a, g.a, b.a); float A = max(a.r, max(a.g, a.b));
   gl_FragColor = vec4(vec3(r.r, g.g, b.b) + uBg * (A - a), A);
 }`;
+// What I do pictures (fine pointers): each one is a plain rectangle, cover-fitted and read through the water, so ripples
+// run over it, with a soft shadow on its sheet.
+export const W_PANEL_VS = `attribute vec2 a; uniform vec4 uR; uniform vec2 uCss; varying vec2 vQ;
+void main(){ vQ = a; vec2 c = uR.xy + a * uR.zw; gl_Position = vec4(c.x / uCss.x * 2.0 - 1.0, 1.0 - c.y / uCss.y * 2.0, 0.0, 1.0); }`;
+export const W_PANEL_FS = W_PREC + `varying vec2 vQ;
+${W_SURF}
+uniform sampler2D uI; uniform vec4 uR, uC; uniform vec4 uClip; uniform float uA, uWRefract, uShadeK; uniform vec3 uTint;
+void main(){
+  vec2 p = gl_FragCoord.xy / uDpr; if (p.x < uClip.x || p.y < uClip.y || p.x > uClip.z || p.y > uClip.w) discard;
+  vec2 s = slope(p), q = clamp(vQ + vec2(s.x, -s.y) * uWRefract / uR.zw, 0.002, 0.998);
+  vec3 c = texture2D(uI, uC.zw + q * uC.xy).rgb; float lit = dot(s, vec2(0.6, 0.8)) * uShadeK;
+  c = mix(c, uTint, clamp(lit, 0.0, 0.3)); c = mix(c, vec3(1.0), clamp(-lit, 0.0, 0.3) * 0.6);
+  gl_FragColor = vec4(c, 1.0) * uA;
+}`;
+// the hero's opening picture: the same, drawn over the whole canvas
+export const W_PORT_FS = W_PANEL_FS.replace('varying vec2 vQ;', 'varying vec2 vUv; uniform float uCh;').replace('  vec2 s = slope(p), q', '  vec2 vQ = vec2((p.x - uR.x) / uR.z, (uCh - p.y - uR.y) / uR.w), s = slope(p), q');
 // What I do pictures through the water (fine pointers): each picture is drawn at its cell, cover-fitted, sampled at
 // the refracted point but kept inside its own cell (straight edges), with teal shade / white light on the slopes.
 export const W_WORKS = W_PREC + `varying vec2 vUv;

@@ -22,8 +22,11 @@ export class WashLayer {
     return !!this.main;
   }
 
-  /** Opaque draw over the whole bound target (w x h device px). time: the wash clock; intro: the hero entry (1 = full). */
-  draw(gl: GL, w: number, h: number, cssH: number, time: number, intro: number) {
+  /**
+   * Opaque draw over the whole bound target (w x h device px). time: the wash clock; intro: the hero entry (1 = full);
+   * fade and zoom: the full stop's opening (1, 1 at rest). Every uniform is set on every draw (an unset one reads 0).
+   */
+  draw(gl: GL, w: number, h: number, cssH: number, time: number, intro: number, fade = 1, zoom = 1) {
     const m = this.main;
     if (!m) return;
     gl.disable(gl.BLEND);
@@ -31,6 +34,8 @@ export class WashLayer {
     gl.uniform2f(m.u.uRes, w, h);
     gl.uniform1f(m.u.uTime, time);
     gl.uniform1f(m.u.uIntro, intro);
+    gl.uniform1f(m.u.uFade, fade);
+    gl.uniform1f(m.u.uZoom, zoom);
     gl.uniform1f(m.u.uTide, Math.min(80, Math.max(40, window.innerHeight * 0.07)) * (h / (cssH || h)));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }

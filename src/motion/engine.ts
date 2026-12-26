@@ -18,11 +18,15 @@ type Ease = (t: number) => number;
 
 export const c01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
+/** The opening picture's box in #top while the hero's full stop opens: left, top, width, height, and its image scale. */
+export type PortalRect = [number, number, number, number, number];
+
 type Tween = { t: number; dur: number; ease: Ease; fn?: (v: number) => void; done?: () => void };
 type FrameFn = (dt: number, now: number) => void;
 
 /** Callback order inside a frame, as in the reference loop (lenis, tweens, then these). */
 export const ORDER = {
+  stage: 5,
   what: 10,
   work: 20,
   washClock: 25,
@@ -74,6 +78,39 @@ export class MotionEngine {
   whenRevealed(): Promise<void> {
     return this.revDone ? Promise.resolve() : new Promise((r) => this.revWait.push(r));
   }
+  /**
+   * The scroll stages' shared state (Motion draft), read by the header, the cursor and the WebGL islands.
+   * hero: the full stop opening, p 0..1; gone once the hero is scrolled past (its water and wash stop drawing); rc the
+   * opening picture's box and dd the statement's own movement, for the hero water's portal. what: the sheet at rest,
+   * -1 while a picture fills the screen. night: how dark Experience is, 0..1.
+   */
+  stage = {
+    hero: { live: false, p: 0, gone: false, rc: null as PortalRect | null, dd: [0, 0] as [number, number], vw: 1, vh: 1 },
+    what: { pinned: false, at: -1 },
+    night: 0,
+  };
+
+  /**
+   * The height of the sticky stages (100svh), from a hidden probe: a phone's address bar sliding away never changes
+   * it. Cached until svReset() (the resize handler calls it).
+   */
+  sv(): number {
+    let p = this.svProbe;
+    if (!p) {
+      p = this.svProbe = document.createElement("div");
+      p.setAttribute("aria-hidden", "true");
+      p.style.cssText = "position:fixed;left:0;top:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none";
+      document.body.appendChild(p);
+      this.svH = 0;
+    }
+    return this.svH || (this.svH = p.offsetHeight || window.innerHeight);
+  }
+  svReset() {
+    this.svH = 0;
+  }
+  private svProbe: HTMLDivElement | null = null;
+  private svH = 0;
+
   /** Shared UI state other parts read (the header stays shown while the menu is open). */
   menuOpen = false;
   /** The hero entry state (the wash shader reads intro; the GL name waits for the entry to finish). */
@@ -186,6 +223,9 @@ export class MotionEngine {
       this.lenis = null;
     }
     this.tws = [];
+    if (this.svProbe) this.svProbe.remove();
+    this.svProbe = null;
+    this.svH = 0;
   }
 
   /** Scroll to y (page px): Lenis when it runs, else native (smooth unless reduced motion). */

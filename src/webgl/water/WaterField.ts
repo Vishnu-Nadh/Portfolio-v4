@@ -16,6 +16,8 @@ type Ptr = {
 };
 type DropShape = { w: number; h: number; corner?: number };
 type Post = (gl: GL, props: Props, colors: WaterColors, reduce: boolean) => void;
+/** The optional programs an island asks for (the sim, live pass and, with a band photo, the glass are always made). */
+export type FieldPrograms = { text?: boolean; works?: boolean };
 
 const OPTS: WebGLContextAttributes = { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false };
 
@@ -50,6 +52,9 @@ export class WaterField {
   dpr = 1;
   simOn = false;
   rsT: ReturnType<typeof setTimeout> | 0 = 0;
+  /** Programs started later with load(), deleted with the field. */
+  private extra: Program[] = [];
+  private vs: WebGLShader | null = null;
   /** Resolves once the programs are linked: true when the field is usable. */
   ready: Promise<boolean> = Promise.resolve(false);
   // set by the owner (reference: wSize, initWorksWater, initHeroTextGL)
@@ -74,7 +79,7 @@ export class WaterField {
     if (this.onLost) this.onLost();
   };
 
-  constructor(canvas: HTMLCanvasElement, host: HTMLElement, src: string | null) {
+  constructor(canvas: HTMLCanvasElement, host: HTMLElement, src: string | null, want: FieldPrograms = {}) {
     this.cv = canvas;
     this.host = host;
     this.src = src;
@@ -89,11 +94,12 @@ export class WaterField {
     this.v2 = typeof WebGL2RenderingContext !== "undefined" && gl instanceof WebGL2RenderingContext;
     // a lost context falls back to the DOM (the hero name shows again, pictures show as images)
     canvas.addEventListener("webglcontextlost", this.onCtxLost);
-    // the programs compile off the main thread; the field is usable (ok) once `ready` resolves true
-    const vs = startShader(gl, gl.VERTEX_SHADER, W_VS);
+    // the programs compile off the main thread; the field is usable (ok) once `ready` resolves true. Only the ones
+    // this field uses: the glass bakes a band photo, the others are asked for by the island
+    const vs = (this.vs = startShader(gl, gl.VERTEX_SHADER, W_VS));
     const pend = {
-      upd: startProgram(gl, vs, W_SIM_UPD), drop: startProgram(gl, vs, W_SIM_DROP), glass: startProgram(gl, vs, W_GLASS),
-      live: startProgram(gl, vs, W_LIVE), text: startProgram(gl, vs, W_DOMTEXT), works: startProgram(gl, vs, W_WORKS),
+      upd: startProgram(gl, vs, W_SIM_UPD), drop: startProgram(gl, vs, W_SIM_DROP), glass: src ? startProgram(gl, vs, W_GLASS) : null,
+      live: startProgram(gl, vs, W_LIVE), text: want.text ? startProgram(gl, vs, W_DOMTEXT) : null, works: want.works ? startProgram(gl, vs, W_WORKS) : null,
     };
     this.ready = whenLinked(gl, Object.values(pend)).then(() => {
       if (this.gl !== gl || gl.isContextLost()) return false;
@@ -109,7 +115,7 @@ export class WaterField {
   /** The rest of the reference constructor, once the programs are linked. */
   private setup(gl: GL) {
     const src = this.src;
-    if (!this.P.live || !this.P.glass) return;
+    if (!this.P.live || (src && !this.P.glass)) return;
     this.buf = fullTriangle(gl);
     gl.disable(gl.DEPTH_TEST);
     gl.disable(gl.BLEND);
@@ -136,6 +142,23 @@ export class WaterField {
       };
       im.src = src;
     }
+  }
+
+  /**
+   * Another program, started later and linked off the main thread like the rest (an island adds what it needs once
+   * the page is calm). With `vsSrc` it gets its own vertex shader, with attribute 1 named `a`. Null if it fails.
+   */
+  load(fs: string, vsSrc?: string): Promise<Program | null> {
+    const gl = this.gl;
+    if (!gl || !this.vs || gl.isContextLost()) return Promise.resolve(null);
+    const vs = vsSrc ? startShader(gl, gl.VERTEX_SHADER, vsSrc) : this.vs,
+      x = startProgram(gl, vs, fs, true, vsSrc ? [1, "a"] : [0, "p"]);
+    return whenLinked(gl, [x]).then(() => {
+      if (this.gl !== gl || gl.isContextLost()) return null;
+      const P = finishProgram(gl, x);
+      if (P) this.extra.push(P);
+      return P;
+    });
   }
 
   tex(w: number, h: number, ifmt: number, type: number, data?: TexImageSource): WebGLTexture {
@@ -212,7 +235,7 @@ export class WaterField {
       gl.deleteFramebuffer(this.glassFb);
       this.glassFb = null;
     }
-    if (!bandOn || !this.img) return;
+    if (!bandOn || !this.img || !this.P.glass) return;
     const bw = Math.round(this.bandW * this.dpr),
       bh = this.cv.height;
     if (bw < 2 || bh < 2) return;
@@ -563,6 +586,8 @@ export class WaterField {
     if (this.glassTex) gl.deleteTexture(this.glassTex);
     if (this.glassFb) gl.deleteFramebuffer(this.glassFb);
     Object.values(this.P).forEach((P) => P && gl.deleteProgram(P.p));
+    this.extra.forEach((P) => gl.deleteProgram(P.p));
+    this.extra = [];
     if (this.buf) gl.deleteBuffer(this.buf);
     loseContext(gl);
     this.gl = null;

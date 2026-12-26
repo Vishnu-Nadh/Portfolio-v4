@@ -37,7 +37,7 @@ function setupWorks(m: MotionEngine): (() => void) | null {
   if (!W || m.reduce || !window.matchMedia(FINE_POINTER).matches) return null;
   const cv = makeCanvas({ "data-water-band": "none" }, "wd-water");
   W.sec.appendChild(cv);
-  const f = new WaterField(cv, W.sec, null);
+  const f = new WaterField(cv, W.sec, null, { works: true });
   let stop: (() => void) | null = null,
     dead = false;
   // set up once its shaders have linked (compiled off the main thread); dropped if they never do

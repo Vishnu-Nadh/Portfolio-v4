@@ -7,6 +7,16 @@ export const CONTENT_MAX = 1600;
 /** Mouse-only behaviour is gated by this media query, never by width. */
 export const FINE_POINTER = "(hover: hover) and (pointer: fine)";
 
+/**
+ * The scroll stages (Motion draft). "Live": the hero's full stop opens and Impact holds; "pinned": What I do and
+ * Experience hold too. The same two queries set the stage heights in sections.css, so the page has its full length
+ * before any script runs (a link to #work or a reload halfway lands in the right place).
+ */
+export const STAGE_LIVE = "(prefers-reduced-motion: no-preference) and (min-height: 520px)";
+export const STAGE_PINNED = "(prefers-reduced-motion: no-preference) and (min-width: 1024px) and (min-height: 600px)";
+/** Stage lengths in screens (draft stageCfg): the hero's opening; What I do's first settle, rest, then open + set per sheet. */
+export const STAGE = { H: 1.25, C: 0.85, rest: 0.36, open: 0.85, set: 0.7 } as const;
+
 /** What I do cell colours, in fill order (the "Impact section colour fields" sheet, forest in place of the coral). */
 export const CELLS = ["wd-c1", "wd-c2", "wd-c3", "wd-c1"] as const;
 
@@ -53,7 +63,7 @@ export const WATER_CFG = {
   },
   settle: 8, // seconds after the last drop: the sim is cleared and stops stepping
   text: { refract: 36, dispersion: 5 },
-  works: { refract: 30, shade: 1.1 },
+  works: { refract: 46, shade: 1.6 },
   click: { radius: 46, strength: 0.8 },
   reveal: { hold: 0.35, travel: 1.9, soft: 90, wobble: 9, dropRadius: 40, dropStrength: 0.8, entryAt: 0.12 },
   idleAfter: 20,

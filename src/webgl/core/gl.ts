@@ -26,15 +26,18 @@ export function startShader(gl: GL, type: number, src: string): WebGLShader | nu
   return x;
 }
 
-/** Start linking a program against a shared vertex shader, with `p` bound to attribute 0. */
-export function startProgram(gl: GL, vs: WebGLShader | null, fsSrc: string, warn = true): Pending | null {
+/**
+ * Start linking a program against a shared vertex shader, with `p` bound to attribute 0. `attr` binds another
+ * location and name instead (the What I do pictures' quad: attribute 1, `a`).
+ */
+export function startProgram(gl: GL, vs: WebGLShader | null, fsSrc: string, warn = true, attr: [number, string] = [0, "p"]): Pending | null {
   const fs = startShader(gl, gl.FRAGMENT_SHADER, fsSrc);
   if (!vs || !fs) return null;
   const p = gl.createProgram();
   if (!p) return null;
   gl.attachShader(p, vs);
   gl.attachShader(p, fs);
-  gl.bindAttribLocation(p, 0, "p");
+  gl.bindAttribLocation(p, attr[0], attr[1]);
   gl.linkProgram(p);
   return { p, vs, fs, warn };
 }

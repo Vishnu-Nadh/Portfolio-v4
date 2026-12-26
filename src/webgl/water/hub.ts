@@ -157,9 +157,10 @@ class WaterHub {
     }
     const d = dt + this.wAcc;
     this.wAcc = 0;
-    const reduce = this.m.reduce;
+    const reduce = this.m.reduce,
+      gone = this.m.stage.hero.gone ? this.hero() : null; // scrolled past the hero: its water and wash stop drawing
     this.WF.forEach((f) => {
-      if (f.vis && (f.fixed || f.cv.offsetParent !== null)) f.frame(d, PROPS, this.col, reduce);
+      if (f.vis && f !== gone && (f.fixed || f.cv.offsetParent !== null)) f.frame(d, PROPS, this.col, reduce);
     });
     this.after.forEach((fn) => fn());
   }

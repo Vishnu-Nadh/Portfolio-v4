@@ -1,5 +1,14 @@
 /* What I do, Impact, Experience, About, Contact. Reference <helmet> 45–113, 168–227 and the sections' inline styles. */
 
+/* ---------- Stage heights ----------
+   The scroll stages' lengths in screens, set here so the page has its full length before any script runs (anchors and
+   a reload halfway land in the right place). motion/stage.ts reads the same two queries (config.ts STAGE_LIVE,
+   STAGE_PINNED). "Live": the hero holds while its full stop opens (1 + 1.25 screens); otherwise it scrolls plainly. */
+@media (prefers-reduced-motion: no-preference) and (min-height: 520px) {
+  .vn-js .hw { height: 225vh; height: 225svh; }
+  .vn-js .hero { position: sticky; top: 0; }
+}
+
 /* ---------- What I do ----------
    Four sheets, each its own composition (reference/Motion-v3.dc.html). Below is the plain page, which phones, tablets,
    short windows and reduced motion keep; .is-pinned (motion layer, from 1024px) turns the sheets into one held stage. */

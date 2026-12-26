@@ -5,6 +5,7 @@ import { useMotion } from "./MotionProvider";
 import { HeroMotion } from "./hero";
 import { openingReveal } from "./opening";
 import { Reveals } from "./reveal";
+import { Stage } from "./stage";
 import { aboutUnderline, CoverParallax, impactCounters, whatBackground, whatFill, whatRefs, WorkMotion } from "./sections";
 
 /** document.fonts.load for a family list held in a CSS variable (next/font's generated names). */
@@ -31,6 +32,8 @@ export default function PageMotion() {
     m.setHero(hero);
     offs.push(hero.prepare());
 
+    const stage = new Stage(m, hero);
+
     const rv = new Reveals(m);
     const xpSec = document.querySelector<HTMLElement>("[data-xp]");
     const work = xpSec ? new WorkMotion(m, xpSec, rv) : null;
@@ -38,6 +41,7 @@ export default function PageMotion() {
 
     const remeasure = () => {
       hero.measure();
+      stage.measure();
       work?.measure();
       covers.measure();
     };
@@ -61,6 +65,7 @@ export default function PageMotion() {
       if (!dead) remeasure();
     });
 
+    offs.push(stage.init());
     const W = whatRefs();
     offs.push(impactCounters(m));
     if (work) offs.push(work.init());
@@ -72,9 +77,19 @@ export default function PageMotion() {
     if (work && work.pinned && work.on >= 0) work.reveal(xpSec!.querySelectorAll<HTMLElement>("[data-xp-item]")[work.on]);
     if (W) offs.push(whatBackground(m, W));
 
-    const ro = new ResizeObserver(() => hero.measure());
+    const ro = new ResizeObserver(() => {
+      hero.measure();
+      stage.measure();
+    });
     ro.observe(root);
+    // a resize that changes neither the width nor the stage height (100svh) is a phone's address bar moving: ignored
+    let szk = document.documentElement.clientWidth + "x" + m.sv();
     const onResize = () => {
+      m.svReset();
+      const k = document.documentElement.clientWidth + "x" + m.sv();
+      if (k === szk) return;
+      szk = k;
+      stage.measure();
       work?.measure();
       covers.measure();
     };
