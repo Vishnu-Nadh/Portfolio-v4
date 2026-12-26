@@ -69,7 +69,7 @@ export const WATER_CFG = {
   idleAfter: 20,
 } as const;
 
-export const GRAD_CFG = { dprCap: 1, speed: 0.325, scale: 0.55, warp: 0.55, coral: 0.12, grain: 0.025 } as const;
+export const GRAD_CFG = { dprCap: 1, speed: 0.325, scale: 0.55, warp: 0.55, coral: 0.12, grain: 0.025, shoreAmp: 30, shoreTilt: 2 } as const;
 
 /** Menu reveal circle: feather and rim ripple (reference initMenu). */
 export const MENU_CFG = { soft: 90, amp: 26, open: 1.05, close: 0.8, closeDelay: 0.08 } as const;

@@ -8,7 +8,7 @@ import { Impact } from "./impact";
 import { openingReveal } from "./opening";
 import { Reveals } from "./reveal";
 import { Stage } from "./stage";
-import { aboutLead, aboutUnderline, CoverParallax } from "./sections";
+import { aboutLead, aboutUnderline, ContactTide, CoverParallax } from "./sections";
 import { Way } from "./way";
 
 /** document.fonts.load for a family list held in a CSS variable (next/font's generated names). */
@@ -39,6 +39,7 @@ export default function PageMotion() {
     const stage = new Stage(m, hero, rv);
     const impact = new Impact(m, rv, stage);
     const covers = new CoverParallax(m);
+    const tide = new ContactTide(m, rv);
     const xpSec = document.querySelector<HTMLElement>("[data-xp]");
     const work = xpSec ? new Way(m, xpSec, rv, covers) : null;
 
@@ -48,6 +49,7 @@ export default function PageMotion() {
       impact.measure();
       work?.measure();
       covers.measure();
+      tide.measure();
     };
     // fonts first (or 350ms, whichever is sooner), then the fits, the opening reveal and the entry; the fits run again
     // once fonts land
@@ -77,10 +79,11 @@ export default function PageMotion() {
     // the held stages reveal their own text: What I do its sheets, Impact its heading and each figure in turn
     const held = window.matchMedia(STAGE_PINNED).matches;
     rv.init(
-      (el) => !!((held && el.closest("[data-wd]")) || (!impact.dead && el.closest("[data-im]")) || (work && work.pinned && el.closest("[data-xp-item]"))),
+      (el) => !!((held && el.closest("[data-wd]")) || (!impact.dead && el.closest("[data-im]")) || (work && work.pinned && el.closest("[data-xp-item]")) || (!m.reduce && el.closest("[data-ct]"))),
       held,
     );
     offs.push(() => rv.dispose());
+    offs.push(tide.init()); // after the split: it may reveal at once (reloaded at the foot)
     offs.push(stage.init());
     if (work && work.pinned && work.on >= 0) work.reveal(xpSec!.querySelectorAll<HTMLElement>("[data-xp-item]")[work.on]);
 
@@ -100,6 +103,7 @@ export default function PageMotion() {
       impact.measure();
       work?.measure();
       covers.measure();
+      tide.measure();
     };
     window.addEventListener("resize", onResize);
 

@@ -62,6 +62,7 @@ export const ORDER = {
   impact: 10,
   work: 20,
   about: 22,
+  tide: 23,
   washClock: 25,
   water: 30,
   grad: 40,

@@ -4,7 +4,7 @@ import { ArrowIcon } from "@/components/ui/icons";
 import Clock from "@/components/chrome/Clock";
 import ContactCopy from "./ContactCopy";
 
-/** Contact: "Say hello", the address, actions, and the water band with the footer on it. */
+/** Contact: "Say hello", the address, actions, and the tide (it drains to the foot as you arrive) with the footer on it. */
 export default function Contact() {
   const [user, domain] = person.email.split("@");
   return (
@@ -59,14 +59,6 @@ export default function Contact() {
           </a>
         </nav>
       </footer>
-      {/* torn shoreline for the band's static (no-WebGL) fill */}
-      <svg className="ct-svg" width="0" height="0" aria-hidden="true" focusable="false">
-        <filter id="ct-shore" x="-5%" y="-20%" width="110%" height="140%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.006 0.03" numOctaves="3" seed="7" />
-          <feDisplacementMap in="SourceGraphic" scale="46" xChannelSelector="R" yChannelSelector="G" />
-          <feGaussianBlur stdDeviation="1.4" />
-        </filter>
-      </svg>
       <ContactCopy />
     </section>
   );

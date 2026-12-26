@@ -1,4 +1,5 @@
-import { c01, ORDER, type MotionEngine } from "./engine";
+import { c01, EZ, ORDER, type MotionEngine } from "./engine";
+import type { Reveals } from "./reveal";
 
 // Scroll-linked and in-view motion for the sections (reference measureCovers/updCovers, initAbout). Everything
 // scroll-linked is read from the scroll position inside the one loop, never from scroll events.
@@ -166,4 +167,70 @@ export function aboutLead(m: MotionEngine): Cleanup {
     el.classList.remove("is-read");
     el.replaceChildren(...orig);
   };
+}
+
+// ---------- Contact ----------
+/**
+ * The tide goes out (draft initTide, measureTide, updTide): the teal arrives under About with its own shoreline,
+ * covers the screen, then drains to the foot; the heading and copy come in once it has mostly gone. With reduced
+ * motion it simply lies at the foot and the text stands.
+ */
+export class ContactTide {
+  private T: { sec: HTMLElement; w: HTMLElement; h2: HTMLElement | null; lines: HTMLElement[]; done: boolean; H: number; band: number; y: number | null } | null = null;
+  /** The tide reveals Contact's text itself (Reveals leaves it out). */
+  on = false;
+
+  constructor(
+    private m: MotionEngine,
+    private rv: Reveals,
+  ) {}
+
+  init(): Cleanup {
+    const sec = document.querySelector<HTMLElement>("[data-ct]"),
+      w = sec && sec.querySelector<HTMLElement>("[data-ct-water]");
+    if (!sec || !w) return () => {};
+    this.T = { sec, w, h2: sec.querySelector("h2"), lines: Array.from(sec.querySelectorAll<HTMLElement>("[data-lines]")), done: false, H: 0, band: 0, y: null };
+    this.on = !this.m.reduce;
+    this.measure();
+    const off = this.m.add(() => this.update(), ORDER.tide);
+    return () => {
+      off();
+      w.style.transform = "";
+      this.T = null;
+      this.on = false;
+    };
+  }
+
+  measure() {
+    const T = this.T;
+    if (!T) return;
+    T.H = T.sec.offsetHeight;
+    const f = T.sec.querySelector(".ct-main");
+    T.band = f ? parseFloat(getComputedStyle(f).paddingBottom) - Math.min(96, Math.max(48, this.m.sv() * 0.08)) : 0;
+    T.y = null;
+    this.update();
+  }
+
+  private update() {
+    const T = this.T,
+      m = this.m;
+    if (!T) return;
+    const vh = m.sv(),
+      t = T.sec.getBoundingClientRect().top;
+    if (t > vh * 1.2) return;
+    const p = m.reduce ? 1 : c01((vh - t) / Math.min(vh, T.H)),
+      e = EZ.inOut(c01((p - 0.22) / 0.78)),
+      y0 = -8,
+      y1 = T.H - T.band - (T.w.classList.contains("has-grad") ? 72 : 0),
+      y = y0 + (y1 - y0) * e;
+    if (T.y == null || Math.abs(y - T.y) > 0.3) {
+      T.y = y;
+      T.w.style.transform = "translate3d(0," + y.toFixed(1) + "px,0)";
+    }
+    if (!T.done && this.on && p > 0.66) {
+      T.done = true;
+      if (T.h2) this.rv.revealHead(T.h2, 0);
+      T.lines.forEach((l, n) => this.rv.revealLines(l, 0.35 + n * 0.12));
+    }
+  }
 }
