@@ -68,8 +68,13 @@ export class WaterField {
   gate: ((x: number, y: number) => boolean) | null = null;
   rev: RevealRim | null = null;
   pre: (() => boolean) | null = null;
-  /** Drawn first, opaque, before the live pass (the hero wash, folded into this context); the live pass then blends over it. */
-  under: ((gl: GL) => void) | null = null;
+  /**
+   * Drawn first, opaque, before the live pass (the hero wash folded into this context, Experience's night water); the
+   * live pass then blends over it.
+   */
+  under: ((gl: GL, props: Props, reduce: boolean) => void) | null = null;
+  /** The band's strength (draft bandK): 0 while something else is drawn under the water. */
+  bandK = 1;
   post: Post | null = null;
   onLost: (() => void) | null = null;
   onDrop: ((x: number, y: number, s: number) => void) | null = null;
@@ -496,7 +501,7 @@ export class WaterField {
       this.dirty = false;
       return;
     }
-    if (this.under) this.under(gl);
+    if (this.under) this.under(gl, props, reduce);
     const L = this.P.live!,
       u = L.u;
     gl.useProgram(L.p);
@@ -510,7 +515,7 @@ export class WaterField {
     const a = (C.bake.glassAngle * Math.PI) / 180;
     gl.uniform1f(u.uBandOn, bandOn && this.glassTex ? 1 : 0);
     gl.uniform1f(u.uBandW, this.bandW);
-    gl.uniform1f(u.uBandA, P("bandOpacity") ?? B.opacity);
+    gl.uniform1f(u.uBandA, (P("bandOpacity") ?? B.opacity) * this.bandK);
     gl.uniform1f(u.uT, this.t);
     gl.uniform1f(u.uLensPhase, this.lensPhase);
     gl.uniform1f(u.uPitch, B.pitch);

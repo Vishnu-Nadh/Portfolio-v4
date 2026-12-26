@@ -16,6 +16,8 @@ export const STAGE_LIVE = "(prefers-reduced-motion: no-preference) and (min-heig
 export const STAGE_PINNED = "(prefers-reduced-motion: no-preference) and (min-width: 1024px) and (min-height: 600px)";
 /** Stage lengths in screens (draft stageCfg): the hero's opening; What I do's first settle, rest, then open + set per sheet. */
 export const STAGE = { H: 1.25, C: 0.85, rest: 0.36, open: 0.85, set: 0.7 } as const;
+/** Experience's held route (draft XW): its length and where each company button lands, in screens (newest first). */
+export const WAY = { len: 4.9, stop: [3.8, 1.92, 0.98] } as const;
 
 
 /**

@@ -1,4 +1,5 @@
 import { STAGE_LIVE } from "@/config";
+import { tokenRgb } from "@/lib/color";
 import { c01, EZ, ORDER, type MotionEngine } from "./engine";
 import type { Reveals } from "./reveal";
 import type { ImpactDrop, Stage } from "./stage";
@@ -17,12 +18,6 @@ type Sq = [number, number, number, RGB];
 /** The squares' colours, read from the tokens: four teals from dark to light, and the coral full stop. */
 const TEAL_VARS = ["--forest", "--deep", "--teal", "--teal-2"],
   CORAL_VAR = "--coral";
-
-function rgbOf(cs: CSSStyleDeclaration, name: string): RGB {
-  const h = cs.getPropertyValue(name).trim().replace("#", "");
-  const n = parseInt(h.length === 3 ? h.replace(/./g, "$&$&") : h, 16) || 0;
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-}
 
 export class Impact implements ImpactDrop {
   dead = true;
@@ -117,8 +112,8 @@ export class Impact implements ImpactDrop {
       return v - Math.floor(v);
     };
     const cs = getComputedStyle(document.documentElement),
-      TEAL = TEAL_VARS.map((n) => rgbOf(cs, n)),
-      CORAL = rgbOf(cs, CORAL_VAR);
+      TEAL = TEAL_VARS.map((n) => tokenRgb(n, cs)),
+      CORAL = tokenRgb(CORAL_VAR, cs);
     const lay = (n: number, cols: number, fill: number, size?: number) => {
       const rows = Math.ceil(n / cols),
         cell = Math.min(R[2] / cols, R[3] / rows) * (size || 1),

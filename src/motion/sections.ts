@@ -1,9 +1,7 @@
 import { c01, ORDER, type MotionEngine } from "./engine";
-import type { Reveals } from "./reveal";
 
-// Scroll-linked and in-view motion for the sections (reference
-// initWork/measureWork/updWork/revealWork/goWork, measureCovers/updCovers, initAbout). Everything scroll-linked is
-// read from the scroll position inside the one loop, never from scroll events.
+// Scroll-linked and in-view motion for the sections (reference measureCovers/updCovers, initAbout). Everything
+// scroll-linked is read from the scroll position inside the one loop, never from scroll events.
 
 /** run fn(el) once for each element, the first time it comes into view; returns the observer */
 function onceInView(els: Element[], fn: (el: HTMLElement) => void, rootMargin?: string) {
@@ -22,114 +20,6 @@ function onceInView(els: Element[], fn: (el: HTMLElement) => void, rootMargin?: 
 }
 
 type Cleanup = () => void;
-
-// ---------- Experience ----------
-/**
- * A held moment (desktop ≥1024px, motion allowed): the stage stays put while scrolling steps through the roles
- * (about 2.85 screens for three); the company list and its rules show where you are, and a company jumps to its
- * role. Phones, tablets and reduced motion get the roles stacked in plain flow.
- */
-export class WorkMotion {
-  pinned = false;
-  on = -1;
-  private first = false;
-  private sec: HTMLElement;
-  private items: HTMLElement[];
-  private btns: HTMLButtonElement[];
-  private n: number;
-  private fills: string[] = [];
-
-  constructor(
-    private m: MotionEngine,
-    sec: HTMLElement,
-    private rv: Reveals,
-  ) {
-    this.sec = sec;
-    this.items = Array.from(sec.querySelectorAll<HTMLElement>("[data-xp-item]"));
-    this.btns = Array.from(sec.querySelectorAll<HTMLButtonElement>("[data-xp-go]"));
-    this.n = this.items.length;
-  }
-
-  init(): Cleanup {
-    const clicks = this.btns.map((b, i) => {
-      const f = () => this.go(i);
-      b.addEventListener("click", f);
-      return () => b.removeEventListener("click", f);
-    });
-    this.measure();
-    const off = this.m.add(() => this.update(), ORDER.work);
-    return () => {
-      clicks.forEach((c) => c());
-      off();
-    };
-  }
-
-  measure() {
-    const pin = window.innerWidth >= 1024 && !this.m.reduce;
-    if (pin !== this.pinned) {
-      this.pinned = pin;
-      this.sec.classList.toggle("is-pinned", pin);
-      this.on = -1;
-      this.items.forEach((el) => {
-        el.classList.remove("is-on");
-        if (!pin) el.querySelectorAll("[data-lines]").forEach((l) => this.rv.show(l));
-      });
-      this.btns.forEach((b) => {
-        b.classList.remove("is-on");
-        b.removeAttribute("aria-current");
-      });
-    }
-    this.sec.style.height = pin ? Math.round(window.innerHeight * (1 + 0.75 * (this.n - 1) + 0.35)) + "px" : "";
-    this.update();
-  }
-
-  /** Role change: the incoming role's lines rise in, in reading order (title with its warp, then company and dates, summary, tools). */
-  reveal(el: HTMLElement) {
-    const L = Array.from(el.querySelectorAll<HTMLElement>("[data-lines]"));
-    if (this.m.reduce || !L.some((l) => this.rv.words(l).length)) {
-      L.forEach((l) => this.rv.show(l));
-      return;
-    }
-    L.forEach((l) => this.rv.hide(l));
-    L.forEach((l, n) => this.rv.revealLines(l, (this.first ? 0 : 0.26) + (n ? 0.3 + (n - 1) * 0.2 : 0)));
-    this.first = false;
-  }
-
-  update() {
-    if (!this.pinned) return;
-    const r = this.sec.getBoundingClientRect(),
-      vh = window.innerHeight;
-    if (r.bottom < -vh * 0.2 || r.top > vh * 1.2) return;
-    const p = c01(-r.top / Math.max(1, r.height - vh));
-    // progress lives under each company: a short rule that fills while its role is on screen, full once passed
-    this.btns.forEach((b, i) => {
-      const v = c01(p * this.n - i).toFixed(4);
-      if (this.fills[i] !== v) {
-        this.fills[i] = v;
-        b.style.setProperty("--fill", v);
-      }
-    });
-    if (this.on === -1 && r.top > vh * 0.45) return; // the first role waits until the section is in view
-    if (this.on === -1) this.first = true;
-    const k = Math.min(this.n - 1, Math.floor(p * this.n));
-    if (k !== this.on) {
-      this.on = k;
-      this.items.forEach((el, i) => el.classList.toggle("is-on", i === k));
-      this.reveal(this.items[k]);
-      this.btns.forEach((b, i) => {
-        b.classList.toggle("is-on", i === k);
-        if (i === k) b.setAttribute("aria-current", "step");
-        else b.removeAttribute("aria-current");
-      });
-    }
-  }
-
-  go(i: number) {
-    const top = this.sec.getBoundingClientRect().top + window.scrollY;
-    const y = this.pinned ? top + ((i + 0.5) / this.n) * (this.sec.offsetHeight - window.innerHeight) : top;
-    this.m.scrollTo(y, 1.1);
-  }
-}
 
 // ---------- About over Experience ----------
 /**
@@ -155,6 +45,15 @@ export class CoverParallax {
   init(): Cleanup {
     this.measure();
     return this.m.add(() => this.update(), ORDER.covers);
+  }
+
+  /** The colour behind a held section while it dims (Experience turns night). */
+  setBg(h: HTMLElement, rgb: number[]) {
+    const o = this.CV.find((x) => x.h === h);
+    if (o) {
+      o.bg = rgb;
+      o.p = -1;
+    }
   }
 
   measure() {

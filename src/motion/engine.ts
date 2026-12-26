@@ -27,6 +27,28 @@ export type PortalRect = [number, number, number, number, number];
  */
 export type WhatGeo = { vis: boolean; left: number; top: number; w: number; h: number; z: number; ox: number; oy: number; amt: number };
 
+/**
+ * Experience's light (motion/way.ts writes it, the Experience water draws it). on: the pinned route is drawn; pts the
+ * route in world px [x, y, distance, spacing]; cam [x, y, zoom]; s how far the light has come; hp the light on screen;
+ * R the night's reach from it; far the pull-back, 0..1. v counts changes. light: the water draws it (else the SVG
+ * route shows); drop: the water's drop, while it runs.
+ */
+export type WayState = {
+  on: boolean;
+  pinned: boolean;
+  pts: number[][];
+  cam: [number, number, number] | null;
+  s: number;
+  hp: [number, number];
+  R: number;
+  far: number;
+  W: number;
+  V: number;
+  v: number;
+  light: boolean;
+  drop: ((x: number, y: number, radius: number, strength: number) => void) | null;
+};
+
 type Tween = { t: number; dur: number; ease: Ease; fn?: (v: number) => void; done?: () => void };
 type FrameFn = (dt: number, now: number) => void;
 
@@ -90,12 +112,13 @@ export class MotionEngine {
    * opening picture's box and dd the statement's own movement, for the hero water's portal. what: the sheet at rest,
    * -1 while a picture fills the screen; geo and clip (each picture and the part of the screen its sheet shows) for
    * the pictures' water, pv counting the stage's moves, gd asking the stage to place again. impact: live while its
-   * squares hold the screen. night: how dark Experience is, 0..1.
+   * squares hold the screen. way: Experience's light (WayState). night: how dark Experience is, 0..1.
    */
   stage = {
     hero: { live: false, p: 0, gone: false, rc: null as PortalRect | null, dd: [0, 0] as [number, number], vw: 1, vh: 1 },
     what: { pinned: false, at: -1, geo: [] as (WhatGeo | undefined)[], clip: [] as number[][], pv: 0, gd: true },
     impact: { live: false },
+    way: { on: false, pinned: false, pts: [], cam: null, s: 0, hp: [0, 0], R: 0, far: 0, W: 1, V: 1, v: 0, light: false, drop: null } as WayState,
     night: 0,
   };
 
@@ -260,6 +283,8 @@ export class MotionEngine {
     if (el.id === "what" && this.stage.what.pinned) y += (STAGE.C + 0.1) * window.innerHeight;
     // Impact once its single block has begun to divide
     if (el.id === "impact" && this.stage.impact.live) y += 0.3 * window.innerHeight;
+    // Experience as its first role is lit
+    if (el.id === "work" && this.stage.way.pinned) y += 0.98 * this.sv();
     y = Math.max(0, Math.round(y));
     this.scrollTo(y, 1.2, true);
     if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");

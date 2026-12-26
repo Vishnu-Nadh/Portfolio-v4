@@ -9,7 +9,7 @@ import { useEffect, useState, type ReactNode } from "react";
 
 const HeroGL = dynamic(() => import("./islands/HeroGL"), { ssr: false });
 const WorksWater = dynamic(() => import("./islands/WorksWater"), { ssr: false });
-const ExperienceBand = dynamic(() => import("./islands/ExperienceBand"), { ssr: false });
+const ExperienceWater = dynamic(() => import("./islands/ExperienceWater"), { ssr: false });
 const GradientCanvas = dynamic(() => import("./islands/GradientCanvas"), { ssr: false });
 
 // The hero island gates the opening reveal: start fetching its chunk now, in parallel with hydration.
@@ -76,7 +76,7 @@ export default function GLIslands() {
         <WorksWater />
       </Near>
       <Near sel="#work" coveredBy="#about">
-        <ExperienceBand />
+        <ExperienceWater />
       </Near>
       <Near sel="#contact">
         <GradientCanvas kind="band" />

@@ -10,8 +10,8 @@ type Theme = "hero" | "light" | "dark";
  * Header (reference updHeader): slides away while the page is scrolling and comes back 220ms after it stops (always
  * shown within 80px of the top, with the menu open, or when it holds keyboard focus). Its colours follow what sits
  * under its middle (y = 32px): the hero's split (then paper, then dark as its full stop opens into a picture), What I do's
- * sheet (dark on the dark sheets and over a full-screen picture), paper sections (frosted paper bar, About included), or
- * Contact's water band (frosted teal bar). Read from scroll position
+ * sheet (dark on the dark sheets and over a full-screen picture), Experience's night, paper sections (frosted paper
+ * bar, About included), or Contact's water band (frosted teal bar). Read from scroll position
  * and the shared stage state in the loop, never from scroll events (Motion draft updHeader).
  */
 export function useHeaderTheme() {
@@ -66,6 +66,8 @@ export function useHeaderTheme() {
           r = w && w.getBoundingClientRect();
         if (r && r.top <= P && r.bottom > P) th = "dark";
       }
+      // Experience once its night has fallen
+      if (p && p.id === "work" && m.stage.night > 0.62) th = "dark";
       if (th !== H.theme) {
         H.theme = th;
         hd.setAttribute("data-theme", th);

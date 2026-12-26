@@ -1,6 +1,6 @@
 // GENERATED VERBATIM from reference/Hero-v2.dc.html lines 546-705 (only `export` added). Do not edit or retune.
-// The Motion draft's programs (W_PANEL_VS, W_PANEL_FS, W_PORT_FS, W_SHADE_FS, W_FLAT_VS) are copied verbatim from
-// reference/Motion-v3.dc.html lines 887-912, the same way; the draft drops W_WORKS.
+// The Motion draft's programs (W_PANEL_VS, W_PANEL_FS, W_PORT_FS, W_SHADE_FS, W_FLAT_VS, W_WAY, W_TRAIL) are copied
+// verbatim from reference/Motion-v3.dc.html lines 887-958, the same way; the draft drops W_WORKS.
 
 export const W_VS = 'attribute vec2 p; varying vec2 vUv; void main(){ vUv = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }';
 const W_PREC = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n';
@@ -117,6 +117,52 @@ void main(){
   gl_FragColor = vec4(uInk, 1.0) * a * uAmt;
 }`;
 export const W_FLAT_VS = `attribute vec2 a; void main(){ gl_Position = vec4(a * 2.0 - 1.0, 0.0, 1.0); }`;
+// Experience, desktop: the night water and the path of light on it. The path is a chain of short pieces in screen px;
+// distance to it gives a crisp line and its glow, both read through the water, so ripples bend the light itself.
+export const W_WAY = W_PREC + `varying vec2 vUv;
+${W_SURF}
+uniform vec3 uPt[97]; uniform float uN, uS, uZ, uR, uTm, uFar; uniform vec2 uH, uCam;
+float hs(vec2 p){ p = fract(p * vec2(443.897, 441.423)); p += dot(p, p.yx + 19.19); return fract((p.x + p.y) * p.x); }
+float ns(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hs(i), hs(i + vec2(1.0, 0.0)), f.x), mix(hs(i + vec2(0.0, 1.0)), hs(i + vec2(1.0)), f.x), f.y); }
+void main(){
+  vec2 p0 = gl_FragCoord.xy / uDpr, s = slope(p0), p = p0 + s * 18.0;
+  float best = 1e9, bl = 1e9, at = 0.0, al = 0.0;
+  //LOOP
+  for (int i = 0; i < 96; i++){
+    if (float(i) >= uN) break;
+    vec2 a = uPt[i].xy, b = uPt[i + 1].xy, ab = b - a, pa = p - a; float h = clamp(dot(pa, ab) / max(dot(ab, ab), 1e-4), 0.0, 1.0);
+    vec2 d = pa - ab * h; float dd = dot(d, d); if (dd < best){ best = dd; at = mix(uPt[i].z, uPt[i + 1].z, h); }
+    // the lit part on its own, cut off at the light, so its glow rounds the tip without a seam
+    float hs1 = (uS - uPt[i].z) / max(uPt[i + 1].z - uPt[i].z, 1e-3);
+    if (hs1 > 0.0){ float g = min(h, hs1); d = pa - ab * g; dd = dot(d, d); if (dd < bl){ bl = dd; al = mix(uPt[i].z, uPt[i + 1].z, g); } }
+  }
+  //END
+  best = sqrt(best); bl = sqrt(bl);
+  vec2 hd = uH - p0; float hl = length(hd);
+  // night: forest into deep teal, drifting slowly with the camera
+  vec2 w = (p0 + vec2(uCam.x, -uCam.y) * 0.35) / 620.0; float n = ns(w + vec2(uTm * 0.02, 0.0)) * 0.6 + ns(w * 2.3 - uTm * 0.015) * 0.4;
+  vec3 col = mix(vec3(0.055, 0.135, 0.125), vec3(0.039, 0.235, 0.255), smoothstep(0.3, 0.85, n) * 0.75);
+  // the light pools on the water around the square
+  col += (vec3(0.040, 0.215, 0.225) * exp(-hl / 260.0) + vec3(0.33, 0.155, 0.105) * exp(-hl / 74.0) * 0.8) * 0.45;
+  // ripples catch it on the side that faces it
+  float face = dot(s, normalize(hd + 1e-3)); col += (vec3(0.94, 0.66, 0.57) * exp(-hl / 330.0) * 0.6 + vec3(0.45, 0.72, 0.72) * 0.14) * max(face, 0.0) * 1.2; col *= 1.0 - clamp(-face, 0.0, 0.35) * 0.7;
+  // the path: faint ahead, lit behind, hottest close to the light
+  float px = 1.0 / uDpr, wd = mix(1.0, 1.35, uFar), behind = uS - at, lit = smoothstep(-6.0, 6.0, behind), hot = exp(-hl / 300.0) * (1.0 - uFar * 0.4);
+  vec3 lc = mix(vec3(0.835, 0.910, 0.902), vec3(0.941, 0.655, 0.573), clamp(hot + uFar * 0.35, 0.0, 1.0));
+  float line = 1.0 - smoothstep(wd - px, wd + px, best);
+  // a slow pulse runs up the lit part, so the finished route stays alive
+  float pulse = pow(0.5 + 0.5 * sin(al * 0.006 - uTm * 1.6), 12.0) * 0.18;
+  col += lc * (exp(-bl / 6.0) * (0.20 + 0.14 * hot + pulse) + exp(-bl / 30.0) * (0.055 + 0.06 * hot));
+  vec3 night = mix(col, mix(vec3(0.835, 0.910, 0.902), lc, lit), line * mix(0.22, 0.82, lit));
+  // paper, until the dark reaches it: a feathered edge that the water pushes about
+  float wob = (ns(p0 / 130.0 + uTm * 0.2) - 0.5) * 90.0 + surface(p0) * 6.0, m = 1.0 - smoothstep(uR - 150.0, uR, hl + wob); if (uR < 1.0) m = 0.0;
+  vec3 paper = mix(vec3(0.996, 0.996, 0.984), vec3(0.067, 0.078, 0.071), line * mix(0.16, 0.85, lit));
+  col = mix(paper, night, m); col += (hs(gl_FragCoord.xy + fract(uTm)) - 0.5) / 170.0;
+  gl_FragColor = vec4(col, 1.0);
+}`;
+// The same water for phones and tablets, where the path is one straight line down the margin.
+export const W_TRAIL = W_WAY.replace('uniform vec3 uPt[97];', 'uniform vec3 uLn;').replace(/\/\/LOOP[\s\S]*\/\/END/, `float dn = clamp(uLn.y - p.y, 0.0, uLn.z), dl = clamp(uLn.y - p.y, 0.0, max(uS, 0.001));   // uLn: x, top, length
+  vec2 d0 = p - vec2(uLn.x, uLn.y - dn), d1 = p - vec2(uLn.x, uLn.y - dl); best = dot(d0, d0); at = dn; bl = dot(d1, d1); al = dl;`);
 // Live pass, every frame. All positions in CSS px, y up. Draws the band (left) and the water shading over the
 // whole section, premultiplied, transparent where nothing is happening.
 export const W_LIVE = W_PREC + `varying vec2 vUv;

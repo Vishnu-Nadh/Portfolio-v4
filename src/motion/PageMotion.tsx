@@ -8,7 +8,8 @@ import { Impact } from "./impact";
 import { openingReveal } from "./opening";
 import { Reveals } from "./reveal";
 import { Stage } from "./stage";
-import { aboutUnderline, CoverParallax, WorkMotion } from "./sections";
+import { aboutUnderline, CoverParallax } from "./sections";
+import { Way } from "./way";
 
 /** document.fonts.load for a family list held in a CSS variable (next/font's generated names). */
 function loadFont(varName: string) {
@@ -37,9 +38,9 @@ export default function PageMotion() {
     const rv = new Reveals(m);
     const stage = new Stage(m, hero, rv);
     const impact = new Impact(m, rv, stage);
-    const xpSec = document.querySelector<HTMLElement>("[data-xp]");
-    const work = xpSec ? new WorkMotion(m, xpSec, rv) : null;
     const covers = new CoverParallax(m);
+    const xpSec = document.querySelector<HTMLElement>("[data-xp]");
+    const work = xpSec ? new Way(m, xpSec, rv, covers) : null;
 
     const remeasure = () => {
       hero.measure();
