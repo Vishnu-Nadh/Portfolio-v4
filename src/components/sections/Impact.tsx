@@ -25,7 +25,7 @@ function Row({ f, lead }: { f: Figure; lead: boolean }) {
   );
 }
 
-/** Impact: three figures, the first as the lead (left), the other two stacked on the right. Final values in the HTML. */
+/** Impact: four figures, the first as the lead (left), the other three stacked on the right. Final values in the HTML. */
 export default function Impact() {
   const [first, ...rest] = impact.figures;
   return (

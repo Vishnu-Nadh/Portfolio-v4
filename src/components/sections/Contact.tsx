@@ -27,7 +27,7 @@ export default function Contact() {
               <button type="button" className="vn-cta" data-ct-copy="" data-ripple="">
                 <span data-ct-copy-label="">{contact.copyLabel}</span>
               </button>
-              {[social.linkedin, social.instagram].map((l) => (
+              {[social.linkedin, social.github, social.instagram].map((l) => (
                 <a key={l.href} className="ct-lk" data-ripple="" href={l.href} target="_blank" rel="noopener">
                   {l.label}
                   <ArrowIcon />
@@ -47,6 +47,9 @@ export default function Contact() {
         <nav aria-label="Footer">
           <a className="ct-fl" href={social.linkedin.href} target="_blank" rel="noopener">
             {social.linkedin.label}
+          </a>
+          <a className="ct-fl" href={social.github.href} target="_blank" rel="noopener">
+            {social.github.label}
           </a>
           <a className="ct-fl" href={`mailto:${person.email}`}>
             {contact.emailLabel}

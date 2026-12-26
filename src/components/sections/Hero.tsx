@@ -2,7 +2,7 @@ import { Fragment } from "react";
 import { hero, person, social } from "@/content/site";
 import SplitText from "@/components/ui/SplitText";
 import CtaButton from "@/components/ui/CtaButton";
-import { InstagramIcon, LinkedInIcon } from "@/components/ui/icons";
+import { GitHubIcon, InstagramIcon, LinkedInIcon } from "@/components/ui/icons";
 import { premask } from "@/components/ui/premask";
 import { fitName } from "@/motion/fit";
 
@@ -57,6 +57,9 @@ export default function Hero() {
           <nav className="vn-social" aria-label="Social">
             <a href={social.linkedin.href} target="_blank" rel="noopener" aria-label={social.linkedin.label} data-ripple="" className="vn-lk">
               <LinkedInIcon />
+            </a>
+            <a href={social.github.href} target="_blank" rel="noopener" aria-label={social.github.label} data-ripple="" className="vn-lk">
+              <GitHubIcon />
             </a>
             <a href={social.instagram.href} target="_blank" rel="noopener" aria-label={social.instagram.label} data-ripple="" className="vn-lk">
               <InstagramIcon />

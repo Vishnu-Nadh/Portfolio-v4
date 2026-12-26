@@ -402,17 +402,18 @@ export class CoverParallax {
 // ---------- About ----------
 /** "Currently exploring": the underline draws and the bullets pop in, once it comes into view. */
 export function aboutUnderline(m: MotionEngine): Cleanup {
-  const ul = document.querySelector<HTMLElement>(".ab-ul");
-  if (!ul) return () => {};
-  const li = document.querySelector<HTMLElement>(".ab-list"),
-    on = () => {
-      ul.classList.add("is-in");
-      if (li) li.classList.add("is-in");
-    };
+  // every list (Currently exploring, Recognition, Education): each heading draws its own underline and sets in its
+  // own bullets when it comes into view
+  const uls = Array.from(document.querySelectorAll<HTMLElement>(".ab-list > .ab-ul"));
+  if (!uls.length) return () => {};
+  const on = (ul: HTMLElement) => {
+    ul.classList.add("is-in");
+    ul.parentElement?.classList.add("is-in");
+  };
   if (m.reduce || !window.IntersectionObserver) {
-    on();
+    uls.forEach(on);
     return () => {};
   }
-  const io = onceInView([ul], on, "0px 0px -12% 0px");
+  const io = onceInView(uls, on, "0px 0px -12% 0px");
   return () => io.disconnect();
 }

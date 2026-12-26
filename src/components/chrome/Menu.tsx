@@ -40,6 +40,9 @@ export default function Menu() {
               <a className="mn-fl" href={social.linkedin.href} target="_blank" rel="noopener">
                 {social.linkedin.label}
               </a>
+              <a className="mn-fl" href={social.github.href} target="_blank" rel="noopener">
+                {social.github.label}
+              </a>
               <a className="mn-fl" href={social.instagram.href} target="_blank" rel="noopener">
                 {social.instagram.label}
               </a>

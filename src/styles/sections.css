@@ -42,6 +42,12 @@
 .wd-c3 h3 { color: var(--ink) !important; }
 .wd-c3 h3 + p { color: var(--coral-dk-2) !important; }   /* coral-dark nudged so it reads 4.9:1 on stone */
 .wd-c3 li { border-color: var(--ink-a30) !important; }
+/* three short proof points between the copy and the badges, each led by the coral square */
+.wd-proof { list-style: none; margin: clamp(20px, 3vh, 28px) 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; max-width: 32em; }
+.wd-proof li { position: relative; padding-left: 18px; font-size: var(--t-desc); line-height: 1.45; font-weight: 500; letter-spacing: -0.005em; color: var(--ink); }
+.wd-proof li::before { content: ""; position: absolute; left: 0; top: calc(.725em - 3px); width: 6px; height: 6px; background: var(--coral); }
+.wd-c1 .wd-proof li::before, .wd-c2 .wd-proof li::before { background: var(--coral-lt); }
+.wd .wd-proof + .wd-tools { margin-top: clamp(20px, 3vh, 28px); }
 .wd-fill { position: absolute; inset: 0; z-index: 2; pointer-events: none; box-sizing: border-box; will-change: clip-path; }
 /* pictures in the water: a fixed, screen-sized canvas above the grid, drawing only the pictures */
 .wd-water { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; display: none; }
@@ -110,6 +116,12 @@
 .xp-title { margin: 0; font-weight: 400; font-size: var(--t-head); line-height: 1; letter-spacing: -0.035em; max-width: 12em; color: var(--ink); }
 .xp-meta { margin: clamp(16px, 2.4vh, 24px) 0 0; font-size: var(--t-body); line-height: 1.4; letter-spacing: -0.015em; color: var(--coral-dk); }
 .xp-summary { margin: clamp(28px, 4.4vh, 44px) 0 0; max-width: 28em; font-size: var(--t-copy); line-height: 1.45; letter-spacing: -0.015em; font-weight: 400; color: var(--ink); }
+/* the promotion path inside the current role */
+.xp-path-h { margin: clamp(24px, 3.6vh, 36px) 0 0; font-size: var(--t-small); line-height: 1.4; font-weight: 500; color: var(--coral-dk); }
+.xp-path { list-style: none; margin: clamp(20px, 3vh, 28px) 0 0; padding: 0; max-width: 28em; display: flex; flex-direction: column; gap: 6px; }
+.xp-path li { display: flex; justify-content: space-between; gap: 16px; font-size: var(--t-small); line-height: 1.4; font-weight: 400; color: var(--ink-2); }
+.xp-path li span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.xp-path li:first-child { color: var(--ink); font-weight: 500; }
 @media (max-width: 1023px) {
   /* roles stacked, each a calm block with room to read */
   .xp-items { gap: clamp(72px, 10vh, 112px); }
@@ -128,6 +140,7 @@
 .ab-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 112px) var(--gutter); margin-top: clamp(64px, 10vh, 120px); align-items: start; }
 @media (max-width: 759px) { .ab-grid { grid-template-columns: 1fr; margin-top: 48px; } }
 .ab-body { margin: 0; max-width: 30em; font-size: var(--t-copy); line-height: 1.55; letter-spacing: 0.022em; font-weight: 400; color: var(--paper-2); }
+.ab-body + .ab-body { margin-top: 1.1em; }
 /* "Currently exploring" gets a short underline that draws left to right as it comes into view */
 .ab-ul { display: inline-block; position: relative; padding-bottom: 6px; margin: 0; font-size: calc(var(--t-body) - 2px); line-height: 1.4; letter-spacing: 0.03em; font-weight: 400; color: var(--pale); }
 .ab-ul::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: currentColor; transform-origin: 0 50%; transition: transform 1s var(--ease-ui) .4s; }
@@ -142,6 +155,9 @@
 .ab-list.is-in li:nth-child(2)::before { transition-delay: .67s; }
 .ab-list.is-in li:nth-child(3)::before { transition-delay: .79s; }
 .ab-list.is-in li:nth-child(4)::before { transition-delay: .91s; }
+.ab-list.is-in li:nth-child(5)::before { transition-delay: 1.03s; }
+/* !important: the word splitter in motion/reveal.ts sets an inline display on childless elements */
+.ab-items small { display: block !important; margin-top: 2px; font-size: var(--t-small); letter-spacing: 0.03em; color: var(--pale); }
 @media (prefers-reduced-motion: reduce) { .ab-ul::after, .ab-items li::before { transition: none; } }
 
 /* ---------- Contact ---------- */

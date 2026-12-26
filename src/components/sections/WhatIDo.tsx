@@ -45,6 +45,11 @@ export default function WhatIDo() {
                 <p className="wd-desc" data-lines="">
                   {d.description}
                 </p>
+                <ul className="wd-proof" data-lines="" aria-label="Highlights">
+                  {d.highlights.map((t) => (
+                    <li key={t}>{t}</li>
+                  ))}
+                </ul>
                 <Badges items={d.tools} />
               </div>
             </article>

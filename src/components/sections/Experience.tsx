@@ -32,6 +32,21 @@ export default function Experience() {
               <p className="xp-summary" data-lines="">
                 {r.summary}
               </p>
+              {r.promotions && (
+                <>
+                  <p className="xp-path-h" data-lines="">
+                    {r.promotions.heading}
+                  </p>
+                  <ol className="xp-path" data-lines="" aria-label={`Roles at ${r.company}`}>
+                    {r.promotions.steps.map((s) => (
+                      <li key={s.title}>
+                        <span>{s.title}</span>
+                        <span>{s.date}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </>
+              )}
               <Badges items={r.tools} />
             </article>
           ))}
