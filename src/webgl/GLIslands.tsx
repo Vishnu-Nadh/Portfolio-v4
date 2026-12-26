@@ -78,9 +78,6 @@ export default function GLIslands() {
       <Near sel="#work" coveredBy="#about">
         <ExperienceBand />
       </Near>
-      <Near sel="#about">
-        <GradientCanvas kind="about" />
-      </Near>
       <Near sel="#contact">
         <GradientCanvas kind="band" />
       </Near>

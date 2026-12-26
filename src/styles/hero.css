@@ -1,4 +1,6 @@
 /* Hero (#top). Reference markup 283–306; <helmet> 38, 115–116, 193, 199, 216–217, 228–234. */
+/* .hw holds the hero and gives it its scroll length once the full stop can open (motion layer) */
+.hw { position: relative; }
 .hero { position: relative; z-index: 0; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; background: var(--paper); }
 
 /* CSS blooms: the no-WebGL fallback under the wash shader */
@@ -42,6 +44,13 @@
   .vn-nblk { display: inline-block; position: relative; height: .68em; margin-right: .14em; vertical-align: baseline; }
   .vn-l1, .vn-l2, .vn-role { text-align: left; }
 }
+
+/* the full stop's opening: the first What I do picture, closed until the scroll opens it (clip-path, motion layer);
+   the coral square on top fades as it opens. Drawn in the water instead once WebGL takes it (.is-gl). */
+.pt { position: absolute; left: 0; right: 0; top: 0; height: 100vh; height: 100svh; z-index: 6; overflow: hidden; pointer-events: none; clip-path: inset(50%); will-change: clip-path; }
+.pt img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; will-change: transform; }
+.pt.is-gl img { opacity: 0; }
+.pt i { position: absolute; inset: 0; z-index: 2; background: var(--coral); }
 
 /* the hero name drawn in the water: the DOM name stays (readers, search, selection) but is not painted twice */
 .hero.is-text-in-gl .vn-name *:not(.vn-nblk):not(.vn-nblk i) { color: transparent !important; }

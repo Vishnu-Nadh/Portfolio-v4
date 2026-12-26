@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { hero, person, social } from "@/content/site";
+import { hero, person, social, whatIDo } from "@/content/site";
 import SplitText from "@/components/ui/SplitText";
 import CtaButton from "@/components/ui/CtaButton";
 import { GitHubIcon, InstagramIcon, LinkedInIcon } from "@/components/ui/icons";
@@ -13,9 +13,11 @@ const FIT_NOW = `(function(){var r=document.getElementById("top");if(!r)return;v
 
 /**
  * Hero (#top): CSS blooms (no-WebGL fallback), the name group and the description with its actions. `data-rev` and the
- * premasks hold everything behind the opening reveal's circle until motion/opening.ts runs it.
+ * premasks hold everything behind the opening reveal's circle until motion/opening.ts runs it. `.pt` is the full stop's
+ * opening: the first What I do picture, closed (clip-path) until the scroll opens it.
  */
 export default function Hero() {
+  const pic = whatIDo.disciplines[0].image;
   return (
     <section className="vn-sec hero" id="top" aria-label="Introduction" data-rev="">
       <div className="vn-fb" aria-hidden="true" data-premask="" style={premask("--vr2")} />
@@ -68,7 +70,11 @@ export default function Hero() {
         </div>
       </div>
 
-      <div className="vn-dim" aria-hidden="true" data-cover-dim="" />
+      <div className="pt" data-pt="" aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={pic.src} width={pic.width} height={pic.height} alt="" loading="eager" fetchPriority="low" decoding="async" data-pt-img="" />
+        <i data-pt-c="" />
+      </div>
       <script dangerouslySetInnerHTML={{ __html: FIT_NOW }} />
     </section>
   );

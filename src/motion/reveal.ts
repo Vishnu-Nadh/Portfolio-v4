@@ -132,7 +132,8 @@ export class Reveals {
         } else if (n.nodeType === 1) {
           const e = n as HTMLElement;
           if (e.classList.contains("vn-sr") || e.tagName === "WBR" || e.tagName === "BR") return;
-          if (e.children.length) walk(e);
+          // bold phrases (About) hold several words: split them too, or a phrase is one unbreakable block on phones
+          if (e.children.length || e.tagName === "STRONG") walk(e);
           else {
             e.style.display = "inline-block";
             e.style.opacity = "0";

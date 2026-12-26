@@ -85,7 +85,7 @@ export const whatIDo = {
         "40+ shared components documented in Storybook",
       ],
       tools: ["React 19", "TypeScript", "Next.js", "Multi-tenant SaaS", "Design Tokens", "Storybook", "Auth0"],
-      image: { src: "/images/architecture.webp", width: 1024, height: 1024, position: "50% 50%" },
+      image: { src: "/images/architecture.webp", width: 1254, height: 1254, position: "50% 50%" },
     },
     {
       id: "wd-h2",
@@ -99,7 +99,7 @@ export const whatIDo = {
         "Semrush from ~70 to ~90",
       ],
       tools: ["Lighthouse", "Code Splitting", "Prerender.io", "JSON-LD", "Open Graph", "Sitemaps", "llms.txt", "Next.js"],
-      image: { src: "/images/performance.webp", width: 941, height: 941, position: "50% 40%" },
+      image: { src: "/images/performance.webp", width: 1254, height: 1254, position: "50% 30%" },
     },
     {
       id: "wd-h3",
@@ -113,7 +113,7 @@ export const whatIDo = {
         "Legacy-to-new design migrations, shipped",
       ],
       tools: ["Figma", "Claude Design", "Design Systems", "Highcharts", "GSAP", "Framer Motion", "Lenis", "Three.js"],
-      image: { src: "/images/uiux.webp", width: 1080, height: 1080, position: "35% 60%" },
+      image: { src: "/images/uiux.webp", width: 1254, height: 1254, position: "50% 52%" },
     },
     {
       id: "wd-h4",
@@ -127,7 +127,7 @@ export const whatIDo = {
         "Claude Code, Codex and GitHub Copilot in daily work",
       ],
       tools: ["OpenAI Apps SDK", "MCP", "FastMCP", "Python", "Claude Code", "Codex", "GitHub Copilot", "Vitest"],
-      image: { src: "/images/intelligence.webp", width: 1254, height: 1254, position: "50% 45%" },
+      image: { src: "/images/intelligence.webp", width: 1254, height: 1254, position: "48% 52%" },
     },
   ] satisfies Discipline[],
 };
@@ -136,17 +136,12 @@ export type Figure = { value: number; label: string; description: string };
 
 export const impact = {
   heading: "Impact at scale",
-  /** The first figure is the lead (large, left); the other three stack on the right. */
+  /** In the order the squares regroup into them: 300, 150, 40, 4. */
   figures: [
     {
       value: 300,
       label: "Customer websites",
       description: "One React 19 codebase with domain-based tenant resolution and a configuration layer: every new customer launches in about 10 days, with no new code.",
-    },
-    {
-      value: 4,
-      label: "Years of experience",
-      description: "Building production software since 2022, from computer vision and AI applications to SaaS products and frontend platforms.",
     },
     {
       value: 150,
@@ -158,6 +153,11 @@ export const impact = {
       label: "Shared components",
       description: "React components built and documented in Storybook, published as packages for the websites and the dashboard.",
     },
+    {
+      value: 4,
+      label: "Years of experience",
+      description: "Building production software since 2022, from computer vision and AI applications to SaaS products and frontend platforms.",
+    },
   ] satisfies Figure[],
 };
 
@@ -166,6 +166,8 @@ export type Role = {
   company: string;
   /** Short years shown in the pinned company list. */
   years: string;
+  /** The year a role is marked by on the phone trail. */
+  yr: string;
   title: string;
   dates: string;
   duration: string;
@@ -182,6 +184,7 @@ export const experience = {
       id: "xp-r1",
       company: "DevOn",
       years: "2023 — now",
+      yr: "Now",
       title: "Senior Development Specialist",
       dates: "Aug 2023 — Present",
       duration: "3+ years",
@@ -202,6 +205,7 @@ export const experience = {
       id: "xp-r2",
       company: "Wisedrive",
       years: "2023",
+      yr: "2023",
       title: "React Developer",
       dates: "Jan 2023 — Aug 2023",
       duration: "8 months",
@@ -213,6 +217,7 @@ export const experience = {
       id: "xp-r3",
       company: "Datahub Technologies R&D",
       years: "2022",
+      yr: "2022",
       title: "AI Developer",
       dates: "Jan 2022 — Jan 2023",
       duration: "1 year",
@@ -229,10 +234,19 @@ type Note = { heading: string; items: { title: string; note: string }[] };
 export const about = {
   heading: "About",
   lead: "I’m a frontend engineer who enjoys the space where logic meets visual expression.",
+  /** Phrases of the lead that get the marker stroke once read: the first plain, the second in the accent face. */
+  leadMarks: ["logic", "visual expression."],
   /** Two paragraphs. */
   body: [
     "I trained as a structural engineer at IIT Kharagpur before moving into software in 2022. Since then I have built multi-tenant web products and reusable systems, bringing together UI engineering, performance, search visibility and practical AI integrations.",
     "At DevOn I have been promoted three times since 2023. I mentor engineers, review pull requests and help new teammates find their feet.",
+  ],
+  /** Phrases of the paragraphs set in bold, in reading order. */
+  bodyMarks: [
+    "structural engineer at IIT Kharagpur",
+    "multi-tenant web products and reusable systems,",
+    "promoted three times since 2023.",
+    "mentor engineers,",
   ],
   exploringLabel: "Currently exploring",
   exploring: [

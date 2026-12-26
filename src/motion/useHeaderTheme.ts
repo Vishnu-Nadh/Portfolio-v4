@@ -9,8 +9,8 @@ type Theme = "hero" | "light" | "dark";
 /**
  * Header (reference updHeader): slides away while the page is scrolling and comes back 220ms after it stops (always
  * shown within 80px of the top, with the menu open, or when it holds keyboard focus). Its colours follow what sits
- * under its middle (y = 32px): the hero's split, paper sections (frosted paper bar), or About and Contact's water band
- * (frosted teal bar). Read from scroll position in the loop, never from scroll events.
+ * under its middle (y = 32px): the hero's split, paper sections (frosted paper bar, About included), or Contact's water
+ * band (frosted teal bar). Read from scroll position in the loop, never from scroll events.
  */
 export function useHeaderTheme() {
   const m = useMotion();
@@ -43,7 +43,6 @@ export function useHeaderTheme() {
       const p = pick as HTMLElement | null;
       let th: Theme = "light";
       if (!p || p.id === "top") th = y < 4 ? "hero" : p ? "hero" : "light";
-      else if (p.id === "about") th = "dark";
       else if (p.id === "contact") {
         const w = p.querySelector("[data-ct-water]"),
           r = w && w.getBoundingClientRect();
