@@ -200,7 +200,7 @@ export class Stage {
         W.sec.style.visibility = "";
         H.top.style.visibility = "";
         W.media.forEach((md) => md.removeAttribute("style"));
-        W.w.forEach((p) => p.forEach((x) => (x.style.transform = x.style.opacity = "")));
+        W.w.forEach((p) => p.forEach((x) => (x.style.transform = x.style.opacity = x.style.translate = "")));
         W.sh.forEach((e) => this.showLines(e));
         if (W.h2) this.rv.letters(W.h2).forEach((l) => (l.style.opacity = l.style.transform = ""));
       }
@@ -318,8 +318,10 @@ export class Stage {
         const m0 = W.m[k],
           mb = [m0[0] * ck, m0[1] * ck, vw + (m0[2] - vw) * ck, vh + (m0[3] - vh) * ck],
           z = O ? O.z : 1;
-        md.style.left = mb[0].toFixed(1) + "px";
-        md.style.top = mb[1].toFixed(1) + "px";
+        // placed by transform from the sheet's corner, not by left/top: a moving box's position is a layout shift (CLS)
+        // to the browser even while scrolling; its size alone is not (owner's change, 2026-12-26, to the draft)
+        md.style.left = md.style.top = "0px";
+        md.style.transform = "translate3d(" + mb[0].toFixed(1) + "px," + mb[1].toFixed(1) + "px,0)";
         md.style.width = mb[2].toFixed(1) + "px";
         md.style.height = mb[3].toFixed(1) + "px";
         // Architecture opens centred, like the hero's picture it takes over from, and lifts its crop a little as it settles,
@@ -591,8 +593,8 @@ export class Stage {
       w.style.clipPath = hole
         ? "polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0," + hole[0] + " " + hole[1] + "," + hole[0] + " " + hole[3] + "," + hole[2] + " " + hole[3] + "," + hole[2] + " " + hole[1] + "," + hole[0] + " " + hole[1] + ")"
         : "";
-      iw.style.left = (g.ox - x).toFixed(1) + "px";
-      iw.style.top = (g.oy - y).toFixed(1) + "px";
+      // `translate`, so it composes with the reveal's own transform; not left/top, which would count as a layout shift
+      iw.style.translate = (g.ox - x).toFixed(1) + "px " + (g.oy - y).toFixed(1) + "px";
     }
   }
 
@@ -711,7 +713,7 @@ export class Stage {
       im.style.objectPosition = W.pos[i].join("% ") + "%";
     });
     W.word.forEach((w) => (w.style.transform = ""));
-    W.w.forEach((p) => p.forEach((x) => (x.style.transform = x.style.opacity = x.style.left = x.style.top = "")));
+    W.w.forEach((p) => p.forEach((x) => (x.style.transform = x.style.opacity = x.style.translate = "")));
     W.win.forEach((w) => (w.style.visibility = w.style.width = w.style.height = w.style.transform = w.style.clipPath = ""));
     W.txt.forEach((e) => (e.style.opacity = ""));
     if (W.h2) W.h2.style.opacity = "";
